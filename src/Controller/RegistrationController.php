@@ -24,6 +24,9 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
+            // this /register page is the CANDIDATE registration — always ROLE_CLIENT
+            $user->setRoles(['ROLE_CLIENT']);
+
             // encode the plain password
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
 
