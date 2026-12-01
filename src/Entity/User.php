@@ -45,6 +45,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
     private ?CandidateProfile $candidateProfile = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
+    private ?CompanyProfile $companyProfile = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -164,6 +167,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         $this->candidateProfile = $candidateProfile;
+
+        return $this;
+    }
+
+    public function getCompanyProfile(): ?CompanyProfile
+    {
+        return $this->companyProfile;
+    }
+
+    public function setCompanyProfile(CompanyProfile $companyProfile): static
+    {
+        // set the owning side of the relation if necessary
+        if ($companyProfile->getUser() !== $this) {
+            $companyProfile->setUser($this);
+        }
+
+        $this->companyProfile = $companyProfile;
 
         return $this;
     }

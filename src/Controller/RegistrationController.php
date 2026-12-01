@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\CandidateProfile;
 use App\Entity\User;
 use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,7 +31,12 @@ class RegistrationController extends AbstractController
             // encode the plain password
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
 
+            // every candidate gets an empty profile right away, filled in later
+            $candidateProfile = new CandidateProfile();
+            $candidateProfile->setUser($user);
+
             $entityManager->persist($user);
+            $entityManager->persist($candidateProfile);
             $entityManager->flush();
 
             // do anything else you need here, like send an email
