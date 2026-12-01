@@ -23,14 +23,14 @@ security:
       # https://symfony.com/doc/current/security/impersonating_user.html
       # switch_user: true
 
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
-    access_control:
-      - { path: ^/login, roles: PUBLIC_ACCESS }
-      - { path: ^/register, roles: PUBLIC_ACCESS }
-      - { path: ^/admin, roles: ROLE_ADMIN }
-      - { path: ^/enterprise, roles: ROLE_ENTERPRISE }
-      - { path: ^/candidate, roles: ROLE_CLIENT }
+  # Easy way to control access for large sections of your site
+  # Note: Only the *first* access control that matches will be used
+  access_control:
+    - { path: ^/login, roles: PUBLIC_ACCESS }
+    - { path: ^/register, roles: PUBLIC_ACCESS }
+    - { path: ^/admin, roles: ROLE_ADMIN }
+    - { path: ^/enterprise, roles: ROLE_ENTERPRISE }
+    - { path: ^/candidate, roles: ROLE_CLIENT }
 
 when@test:
   security:
