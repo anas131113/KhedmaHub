@@ -42,6 +42,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?bool $isActive = true;
 
+    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
+    private ?CandidateProfile $candidateProfile = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -144,6 +147,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIsActive(bool $isActive): static
     {
         $this->isActive = $isActive;
+
+        return $this;
+    }
+
+    public function getCandidateProfile(): ?CandidateProfile
+    {
+        return $this->candidateProfile;
+    }
+
+    public function setCandidateProfile(CandidateProfile $candidateProfile): static
+    {
+        // set the owning side of the relation if necessary
+        if ($candidateProfile->getUser() !== $this) {
+            $candidateProfile->setUser($this);
+        }
+
+        $this->candidateProfile = $candidateProfile;
 
         return $this;
     }
