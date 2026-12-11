@@ -1,0 +1,22 @@
+{% extends 'candidate/profile/layout.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Modifier mon profil | KhedmaHub{% endblock %}
+
+{% block profile_content %}
+    <h1 class="h2 mb-4">Modifier mon profil</h1>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.bio) }}
+                {{ form_row(form.location) }}
+                <div class="d-flex flex-wrap gap-2 pt-2">
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                    <a href="{{ path('app_candidate_profile') }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

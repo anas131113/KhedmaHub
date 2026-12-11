@@ -1,0 +1,50 @@
+{% extends 'candidate/profile/layout.html.twig' %}
+
+{% block title %}Mon profil candidat | KhedmaHub{% endblock %}
+
+{% block profile_content %}
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="h2 mb-0">Mon profil candidat</h1>
+        <a href="{{ path('app_candidate_profile_edit') }}" class="btn btn-primary">Modifier mon profil</a>
+    </header>
+
+    {% for message in app.flashes('candidate_profile_success') %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+
+    <section class="card border-0 shadow-sm mb-4" aria-labelledby="candidate-name">
+        <div class="card-body p-4 d-flex flex-wrap align-items-center gap-3">
+            <span class="rounded-circle bg-primary-subtle text-primary-emphasis fw-semibold fs-5 p-3" aria-hidden="true">
+                {{ (candidate.firstName|trim|slice(0, 1) ~ candidate.lastName|trim|slice(0, 1))|upper }}
+            </span>
+            <div class="text-break">
+                <h2 class="h4 mb-2" id="candidate-name">{{ candidate.firstName }} {{ candidate.lastName }}</h2>
+                <p class="small text-body-secondary mb-0">Adresse e-mail</p>
+                <p class="mb-0">{{ candidate.email }}</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-3">
+        <section class="col-md-8" aria-labelledby="candidate-bio">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5" id="candidate-bio">Biographie</h2>
+                    {% if profile.bio is defined and profile.bio is not empty %}
+                        <p class="text-break mb-0">{{ profile.bio|nl2br }}</p>
+                    {% else %}
+                        <p class="text-body-secondary mb-0">Aucune biographie renseignée.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+        <section class="col-md-4" aria-labelledby="candidate-location">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5" id="candidate-location">Localisation</h2>
+                    <p class="text-break mb-0">{{ profile.location|default('Non renseignée') }}</p>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}
