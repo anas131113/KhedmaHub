@@ -1,0 +1,30 @@
+<section class="card border-0 shadow-sm mt-4" aria-labelledby="candidate-cv">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-start gap-3">
+            <span class="badge text-bg-primary" aria-hidden="true">📄 PDF</span>
+            <div>
+                <h2 id="candidate-cv" class="h5">Mon CV</h2>
+                {% if profile.cvPath|default(null) %}
+                    <p>Votre CV est disponible.</p>
+                {% else %}
+                    <p class="mb-1">Aucun CV ajouté.</p>
+                    <p class="small text-body-secondary">Format PDF uniquement. Taille maximale de 5 Mo.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% if profile.cvPath|default(null) %}
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('app_candidate_cv_view') }}" class="btn btn-primary" data-turbo="false" target="_blank" rel="noopener">Consulter mon CV</a>
+                <a href="{{ path('app_candidate_cv_download') }}" class="btn btn-outline-primary" data-turbo="false">Télécharger</a>
+                <a href="{{ path('app_candidate_cv_upload') }}" class="btn btn-outline-secondary">Remplacer</a>
+                <form method="post" action="{{ path('app_candidate_cv_delete') }}" data-turbo="false"
+                      onsubmit="return window.confirm('Supprimer votre CV ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('candidate_cv_delete') }}">
+                    <button type="submit" class="btn btn-outline-danger">Supprimer</button>
+                </form>
+            </div>
+        {% else %}
+            <a href="{{ path('app_candidate_cv_upload') }}" class="btn btn-primary">Ajouter mon CV</a>
+        {% endif %}
+    </div>
+</section>

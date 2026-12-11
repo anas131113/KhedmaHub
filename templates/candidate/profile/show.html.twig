@@ -12,6 +12,13 @@
         <div class="alert alert-success" role="status">{{ message }}</div>
     {% endfor %}
 
+    {% for message in app.flashes('candidate_cv_success') %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('candidate_cv_error') %}
+        <div class="alert alert-danger" role="alert">{{ message }}</div>
+    {% endfor %}
+
     <section class="card border-0 shadow-sm mb-4" aria-labelledby="candidate-name">
         <div class="card-body p-4 d-flex flex-wrap align-items-center gap-3">
             <span class="rounded-circle bg-primary-subtle text-primary-emphasis fw-semibold fs-5 p-3" aria-hidden="true">
@@ -47,4 +54,5 @@
             </div>
         </section>
     </div>
+    {{ include('candidate/cv/section.html.twig') }}
 {% endblock %}
