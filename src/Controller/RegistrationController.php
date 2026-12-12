@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\CandidateProfile;
+use App\Entity\CompanyProfile;
 use App\Entity\User;
 use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,18 +26,29 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // this /register page is the CANDIDATE registration — always ROLE_CLIENT
-            $user->setRoles(['ROLE_CLIENT']);
+            /** @var string $accountType */
+            $accountType = $form->get('accountType')->getData();
 
             // encode the plain password
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
 
-            // every candidate gets an empty profile right away, filled in later
-            $candidateProfile = new CandidateProfile();
-            $candidateProfile->setUser($user);
-
             $entityManager->persist($user);
-            $entityManager->persist($candidateProfile);
+
+            if ($accountType === 'enterprise') {
+                $user->setRoles(['ROLE_ENTERPRISE']);
+
+                $companyProfile = new CompanyProfile();
+                $companyProfile->setUser($user);
+                $companyProfile->setCompanyName($user->getFirstName().' '.$user->getLastName());
+                $entityManager->persist($companyProfile);
+            } else {
+                $user->setRoles(['ROLE_CLIENT']);
+
+                $candidateProfile = new CandidateProfile();
+                $candidateProfile->setUser($user);
+                $entityManager->persist($candidateProfile);
+            }
+
             $entityManager->flush();
 
             // do anything else you need here, like send an email
