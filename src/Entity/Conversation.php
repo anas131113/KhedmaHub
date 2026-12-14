@@ -143,4 +143,10 @@ class Conversation
     {
         return $this->company?->getCompanyName();
     }
+
+    public function hasParticipant(User $user): bool
+    {
+        return (null !== $this->candidate && $this->candidate === $user->getCandidateProfile())
+            || (null !== $this->company && $this->company === $user->getCompanyProfile());
+    }
 }

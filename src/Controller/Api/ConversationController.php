@@ -21,25 +21,24 @@ final class ConversationController extends AbstractApiController
     private const WRITE = ['conversation:write'];
 
     #[Route('', name: 'index', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function index(ConversationRepository $conversationRepository, #[CurrentUser] User $user): JsonResponse
     {
-        // Admins see everything, candidates only their own.
+        // Admins see everything, other users only their own.
         if ($this->isGranted('ROLE_ADMIN')) {
             $conversations = $conversationRepository->findAll();
         } else {
-            $candidate = $user->getCandidateProfile();
-            $conversations = $candidate ? $conversationRepository->findBy(['candidate' => $candidate]) : [];
+            $conversations = $conversationRepository->findByParticipant($user);
         }
 
         return $this->json($conversations, context: self::READ);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function show(Conversation $conversation, #[CurrentUser] User $user): JsonResponse
     {
-        if (!$this->isGranted('ROLE_ADMIN') && $conversation->getCandidate() !== $user->getCandidateProfile()) {
+        if (!$this->isGranted('ROLE_ADMIN') && !$conversation->hasParticipant($user)) {
             throw $this->createAccessDeniedException();
         }
 

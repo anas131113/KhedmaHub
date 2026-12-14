@@ -31,7 +31,7 @@ class SavedOffer
 
     #[ORM\ManyToOne(inversedBy: 'savedOffers')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['saved_offer:write'])]
+    #[Groups(['saved_offer:write', 'saved_offer:save'])]
     #[SerializedName('jobOfferId')]
     #[Assert\NotNull]
     private ?JobOffer $jobOffer = null;

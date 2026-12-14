@@ -4,6 +4,7 @@ namespace App\Controller\Api;
 
 use App\Entity\Notification;
 use App\Entity\User;
+use App\Exception\ApiValidationException;
 use App\Repository\NotificationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -19,12 +20,13 @@ final class NotificationController extends AbstractApiController
 {
     private const READ = ['groups' => ['notification:read']];
     private const WRITE = ['notification:write'];
+    private const MARK_READ = ['notification:mark_read'];
 
     #[Route('', name: 'index', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function index(NotificationRepository $notificationRepository, #[CurrentUser] User $user): JsonResponse
     {
-        // Admins see everything, candidates only their own.
+        // Admins see everything, other users only their own.
         if ($this->isGranted('ROLE_ADMIN')) {
             $notifications = $notificationRepository->findAll();
         } else {
@@ -35,7 +37,7 @@ final class NotificationController extends AbstractApiController
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function show(Notification $notification, #[CurrentUser] User $user): JsonResponse
     {
         if (!$this->isGranted('ROLE_ADMIN') && $notification->getUser() !== $user) {
@@ -61,10 +63,24 @@ final class NotificationController extends AbstractApiController
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function update(Request $request, Notification $notification, EntityManagerInterface $entityManager): JsonResponse
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
+    public function update(Request $request, Notification $notification, #[CurrentUser] User $user, EntityManagerInterface $entityManager): JsonResponse
     {
-        $this->hydrate($request, $notification, self::WRITE);
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $this->hydrate($request, $notification, self::WRITE);
+        } else {
+            // Other users can only PATCH {"isRead": true} on their own notifications.
+            if ($notification->getUser() !== $user || !$request->isMethod('PATCH')) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $this->hydrate($request, $notification, self::MARK_READ);
+
+            if (!$notification->isRead()) {
+                throw new ApiValidationException(['isRead' => ['This value should be true.']]);
+            }
+        }
+
         $entityManager->flush();
 
         return $this->json($notification, context: self::READ);

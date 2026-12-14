@@ -2,8 +2,8 @@
 
 namespace App\Repository;
 
-use App\Entity\CandidateProfile;
 use App\Entity\Message;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -18,16 +18,17 @@ class MessageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Messages (sent by either side) of the conversations of a candidate.
+     * Messages (sent by either side) of the conversations the user takes part in.
      *
      * @return Message[]
      */
-    public function findByCandidate(CandidateProfile $candidate): array
+    public function findByParticipant(User $user): array
     {
         return $this->createQueryBuilder('m')
             ->join('m.conversation', 'c')
-            ->where('c.candidate = :candidate')
-            ->setParameter('candidate', $candidate)
+            ->where('c.candidate = :candidate OR c.company = :company')
+            ->setParameter('candidate', $user->getCandidateProfile())
+            ->setParameter('company', $user->getCompanyProfile())
             ->orderBy('m.id', 'ASC')
             ->getQuery()
             ->getResult();

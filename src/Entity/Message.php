@@ -19,7 +19,7 @@ class Message
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    #[Groups(['message:read', 'message:write'])]
+    #[Groups(['message:read', 'message:write', 'message:send'])]
     #[Assert\NotBlank]
     private ?string $content = null;
 
@@ -30,7 +30,7 @@ class Message
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['message:write'])]
+    #[Groups(['message:write', 'message:send'])]
     #[SerializedName('conversationId')]
     #[Assert\NotNull]
     private ?Conversation $conversation = null;

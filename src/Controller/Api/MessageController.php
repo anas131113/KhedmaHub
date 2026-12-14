@@ -19,27 +19,27 @@ final class MessageController extends AbstractApiController
 {
     private const READ = ['groups' => ['message:read']];
     private const WRITE = ['message:write'];
+    private const SEND = ['message:send'];
 
     #[Route('', name: 'index', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function index(MessageRepository $messageRepository, #[CurrentUser] User $user): JsonResponse
     {
-        // Admins see everything, candidates only their own.
+        // Admins see everything, other users only their own.
         if ($this->isGranted('ROLE_ADMIN')) {
             $messages = $messageRepository->findAll();
         } else {
-            $candidate = $user->getCandidateProfile();
-            $messages = $candidate ? $messageRepository->findByCandidate($candidate) : [];
+            $messages = $messageRepository->findByParticipant($user);
         }
 
         return $this->json($messages, context: self::READ);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function show(Message $message, #[CurrentUser] User $user): JsonResponse
     {
-        if (!$this->isGranted('ROLE_ADMIN') && $message->getConversation()->getCandidate() !== $user->getCandidateProfile()) {
+        if (!$this->isGranted('ROLE_ADMIN') && !$message->getConversation()->hasParticipant($user)) {
             throw $this->createAccessDeniedException();
         }
 
@@ -47,13 +47,24 @@ final class MessageController extends AbstractApiController
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
+    public function create(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): JsonResponse
     {
         $message = new Message();
         $message->setSentAt(new \DateTimeImmutable());
 
-        $this->hydrate($request, $message, self::WRITE);
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $this->hydrate($request, $message, self::WRITE);
+        } else {
+            // The sender is always the logged-in user, never taken from the body.
+            $message->setSender($user);
+            $this->hydrate($request, $message, self::SEND);
+
+            if (!$message->getConversation()->hasParticipant($user)) {
+                throw $this->createAccessDeniedException();
+            }
+        }
+
         $entityManager->persist($message);
         $entityManager->flush();
 

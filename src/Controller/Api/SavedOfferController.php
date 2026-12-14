@@ -2,6 +2,7 @@
 
 namespace App\Controller\Api;
 
+use App\Entity\JobOffer;
 use App\Entity\SavedOffer;
 use App\Entity\User;
 use App\Repository\SavedOfferRepository;
@@ -10,6 +11,7 @@ use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -19,6 +21,7 @@ final class SavedOfferController extends AbstractApiController
 {
     private const READ = ['groups' => ['saved_offer:read']];
     private const WRITE = ['saved_offer:write'];
+    private const SAVE = ['saved_offer:save'];
 
     #[Route('', name: 'index', methods: ['GET'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
@@ -47,13 +50,34 @@ final class SavedOfferController extends AbstractApiController
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
-    {
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    public function create(
+        Request $request,
+        #[CurrentUser] User $user,
+        SavedOfferRepository $savedOfferRepository,
+        EntityManagerInterface $entityManager,
+    ): JsonResponse {
         $savedOffer = new SavedOffer();
         $savedOffer->setSavedAt(new \DateTimeImmutable());
 
-        $this->hydrate($request, $savedOffer, self::WRITE);
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $this->hydrate($request, $savedOffer, self::WRITE);
+        } else {
+            // The candidate is always the logged-in user, never taken from the body.
+            $candidate = $user->getCandidateProfile()
+                ?? throw $this->createAccessDeniedException('This account has no candidate profile.');
+            $savedOffer->setCandidate($candidate);
+            $this->hydrate($request, $savedOffer, self::SAVE);
+
+            $jobOffer = $savedOffer->getJobOffer();
+            if (JobOffer::STATUS_APPROVED !== $jobOffer->getStatus()) {
+                throw new ConflictHttpException('This job offer is not available.');
+            }
+            if ($savedOfferRepository->findOneBy(['candidate' => $candidate, 'jobOffer' => $jobOffer])) {
+                throw new ConflictHttpException('You already saved this offer.');
+            }
+        }
+
         $entityManager->persist($savedOffer);
         $entityManager->flush();
 
@@ -71,9 +95,13 @@ final class SavedOfferController extends AbstractApiController
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function delete(SavedOffer $savedOffer, EntityManagerInterface $entityManager): JsonResponse
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    public function delete(SavedOffer $savedOffer, #[CurrentUser] User $user, EntityManagerInterface $entityManager): JsonResponse
     {
+        if (!$this->isGranted('ROLE_ADMIN') && $savedOffer->getCandidate() !== $user->getCandidateProfile()) {
+            throw $this->createAccessDeniedException();
+        }
+
         $entityManager->remove($savedOffer);
         $entityManager->flush();
 

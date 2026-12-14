@@ -24,7 +24,7 @@ class Notification
     private ?string $message = null;
 
     #[ORM\Column]
-    #[Groups(['notification:read', 'notification:write'])]
+    #[Groups(['notification:read', 'notification:write', 'notification:mark_read'])]
     #[Assert\NotNull]
     private ?bool $isRead = null;
 
