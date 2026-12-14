@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Application;
 use App\Entity\JobOffer;
+use App\Entity\Notification;
 use App\Form\JobOfferType;
 use App\Repository\ApplicationRepository;
 use App\Repository\JobOfferRepository;
@@ -123,6 +124,20 @@ final class JobOfferController extends AbstractController
         $application->setAppliedAt(new \DateTimeImmutable());
 
         $entityManager->persist($application);
+
+        $companyUser = $jobOffer->getCompany()->getUser();
+        $notification = new Notification();
+        $notification->setUser($companyUser);
+        $notification->setMessage(sprintf(
+            '%s %s applied to your offer "%s".',
+            $user->getFirstName(),
+            $user->getLastName(),
+            $jobOffer->getTitle()
+        ));
+        $notification->setIsRead(false);
+        $notification->setCreatedAt(new \DateTimeImmutable());
+        $entityManager->persist($notification);
+
         $entityManager->flush();
 
         $this->addFlash('success', 'Application submitted!');
@@ -136,6 +151,14 @@ final class JobOfferController extends AbstractController
     {
         if ($this->isCsrfTokenValid('approve'.$jobOffer->getId(), $request->getPayload()->getString('_token'))) {
             $jobOffer->setStatus('approved');
+
+            $notification = new Notification();
+            $notification->setUser($jobOffer->getCompany()->getUser());
+            $notification->setMessage(sprintf('Your job offer "%s" was approved.', $jobOffer->getTitle()));
+            $notification->setIsRead(false);
+            $notification->setCreatedAt(new \DateTimeImmutable());
+            $entityManager->persist($notification);
+
             $entityManager->flush();
             $this->addFlash('success', 'Job offer approved.');
         }
@@ -149,6 +172,14 @@ final class JobOfferController extends AbstractController
     {
         if ($this->isCsrfTokenValid('reject'.$jobOffer->getId(), $request->getPayload()->getString('_token'))) {
             $jobOffer->setStatus('rejected');
+
+            $notification = new Notification();
+            $notification->setUser($jobOffer->getCompany()->getUser());
+            $notification->setMessage(sprintf('Your job offer "%s" was rejected.', $jobOffer->getTitle()));
+            $notification->setIsRead(false);
+            $notification->setCreatedAt(new \DateTimeImmutable());
+            $entityManager->persist($notification);
+
             $entityManager->flush();
             $this->addFlash('success', 'Job offer rejected.');
         }
