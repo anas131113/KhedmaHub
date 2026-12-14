@@ -5,6 +5,9 @@ namespace App\Entity;
 use App\Repository\InterviewRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: InterviewRepository::class)]
 class Interview
@@ -12,22 +15,34 @@ class Interview
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['interview:read'])]
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Groups(['interview:read', 'interview:write'])]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $scheduledAt = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['interview:read', 'interview:write'])]
+    #[Assert\Length(max: 255)]
     private ?string $location = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['interview:read', 'interview:write'])]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
     private ?string $status = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['interview:read', 'interview:write'])]
     private ?string $notes = null;
 
     #[ORM\ManyToOne(inversedBy: 'interviews')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['interview:write'])]
+    #[SerializedName('applicationId')]
+    #[Assert\NotNull]
     private ?Application $application = null;
 
     public function getId(): ?int
@@ -93,5 +108,23 @@ class Interview
         $this->application = $application;
 
         return $this;
+    }
+
+    #[Groups(['interview:read'])]
+    public function getApplicationId(): ?int
+    {
+        return $this->application?->getId();
+    }
+
+    #[Groups(['interview:read'])]
+    public function getCandidateName(): ?string
+    {
+        return $this->application?->getCandidateName();
+    }
+
+    #[Groups(['interview:read'])]
+    public function getJobOfferTitle(): ?string
+    {
+        return $this->application?->getJobOfferTitle();
     }
 }

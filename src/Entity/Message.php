@@ -5,6 +5,9 @@ namespace App\Entity;
 use App\Repository\MessageRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
 class Message
@@ -12,20 +15,31 @@ class Message
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['message:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['message:read', 'message:write'])]
+    #[Assert\NotBlank]
     private ?string $content = null;
 
     #[ORM\Column]
+    #[Groups(['message:read', 'message:write'])]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $sentAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['message:write'])]
+    #[SerializedName('conversationId')]
+    #[Assert\NotNull]
     private ?Conversation $conversation = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['message:write'])]
+    #[SerializedName('senderId')]
+    #[Assert\NotNull]
     private ?User $sender = null;
 
     public function getId(): ?int
@@ -79,5 +93,23 @@ class Message
         $this->sender = $sender;
 
         return $this;
+    }
+
+    #[Groups(['message:read'])]
+    public function getConversationId(): ?int
+    {
+        return $this->conversation?->getId();
+    }
+
+    #[Groups(['message:read'])]
+    public function getSenderId(): ?int
+    {
+        return $this->sender?->getId();
+    }
+
+    #[Groups(['message:read'])]
+    public function getSenderName(): ?string
+    {
+        return $this->sender?->getFullName();
     }
 }

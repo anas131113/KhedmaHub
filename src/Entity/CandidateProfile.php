@@ -196,4 +196,9 @@ class CandidateProfile
 
         return $this;
     }
+
+    public function getFullName(): ?string
+    {
+        return $this->user?->getFullName();
+    }
 }

@@ -4,6 +4,9 @@ namespace App\Entity;
 
 use App\Repository\SavedOfferRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SavedOfferRepository::class)]
 class SavedOffer
@@ -11,17 +14,26 @@ class SavedOffer
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['saved_offer:read'])]
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Groups(['saved_offer:read', 'saved_offer:write'])]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $savedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'savedOffers')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['saved_offer:write'])]
+    #[SerializedName('candidateId')]
+    #[Assert\NotNull]
     private ?CandidateProfile $candidate = null;
 
     #[ORM\ManyToOne(inversedBy: 'savedOffers')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['saved_offer:write'])]
+    #[SerializedName('jobOfferId')]
+    #[Assert\NotNull]
     private ?JobOffer $jobOffer = null;
 
     public function getId(): ?int
@@ -63,5 +75,29 @@ class SavedOffer
         $this->jobOffer = $jobOffer;
 
         return $this;
+    }
+
+    #[Groups(['saved_offer:read'])]
+    public function getCandidateId(): ?int
+    {
+        return $this->candidate?->getId();
+    }
+
+    #[Groups(['saved_offer:read'])]
+    public function getCandidateName(): ?string
+    {
+        return $this->candidate?->getFullName();
+    }
+
+    #[Groups(['saved_offer:read'])]
+    public function getJobOfferId(): ?int
+    {
+        return $this->jobOffer?->getId();
+    }
+
+    #[Groups(['saved_offer:read'])]
+    public function getJobOfferTitle(): ?string
+    {
+        return $this->jobOffer?->getTitle();
     }
 }

@@ -6,6 +6,9 @@ use App\Repository\ApplicationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ApplicationRepository::class)]
 class Application
@@ -13,23 +16,37 @@ class Application
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['application:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['application:read', 'application:write'])]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
     private ?string $status = null;
 
     #[ORM\Column]
+    #[Groups(['application:read', 'application:write'])]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $appliedAt = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['application:read', 'application:write'])]
+    #[Assert\Length(max: 255)]
     private ?string $cvPath = null;
 
     #[ORM\ManyToOne(inversedBy: 'applications')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['application:write'])]
+    #[SerializedName('candidateId')]
+    #[Assert\NotNull]
     private ?CandidateProfile $candidate = null;
 
     #[ORM\ManyToOne(inversedBy: 'applications')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['application:write'])]
+    #[SerializedName('jobOfferId')]
+    #[Assert\NotNull]
     private ?JobOffer $jobOffer = null;
 
     /**
@@ -136,5 +153,29 @@ class Application
         }
 
         return $this;
+    }
+
+    #[Groups(['application:read'])]
+    public function getCandidateId(): ?int
+    {
+        return $this->candidate?->getId();
+    }
+
+    #[Groups(['application:read'])]
+    public function getCandidateName(): ?string
+    {
+        return $this->candidate?->getFullName();
+    }
+
+    #[Groups(['application:read'])]
+    public function getJobOfferId(): ?int
+    {
+        return $this->jobOffer?->getId();
+    }
+
+    #[Groups(['application:read'])]
+    public function getJobOfferTitle(): ?string
+    {
+        return $this->jobOffer?->getTitle();
     }
 }

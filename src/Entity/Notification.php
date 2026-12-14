@@ -5,6 +5,9 @@ namespace App\Entity;
 use App\Repository\NotificationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: NotificationRepository::class)]
 class Notification
@@ -12,19 +15,29 @@ class Notification
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['notification:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['notification:read', 'notification:write'])]
+    #[Assert\NotBlank]
     private ?string $message = null;
 
     #[ORM\Column]
+    #[Groups(['notification:read', 'notification:write'])]
+    #[Assert\NotNull]
     private ?bool $isRead = null;
 
     #[ORM\Column]
+    #[Groups(['notification:read', 'notification:write'])]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'notifications')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['notification:write'])]
+    #[SerializedName('userId')]
+    #[Assert\NotNull]
     private ?User $user = null;
 
     public function getId(): ?int
@@ -78,5 +91,11 @@ class Notification
         $this->user = $user;
 
         return $this;
+    }
+
+    #[Groups(['notification:read'])]
+    public function getUserId(): ?int
+    {
+        return $this->user?->getId();
     }
 }

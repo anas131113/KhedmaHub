@@ -6,6 +6,9 @@ use App\Repository\ConversationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ConversationRepository::class)]
 class Conversation
@@ -13,17 +16,26 @@ class Conversation
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['conversation:read'])]
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Groups(['conversation:read', 'conversation:write'])]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'conversations')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['conversation:write'])]
+    #[SerializedName('candidateId')]
+    #[Assert\NotNull]
     private ?CandidateProfile $candidate = null;
 
     #[ORM\ManyToOne(inversedBy: 'conversations')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['conversation:write'])]
+    #[SerializedName('companyId')]
+    #[Assert\NotNull]
     private ?CompanyProfile $company = null;
 
     /**
@@ -106,5 +118,29 @@ class Conversation
         }
 
         return $this;
+    }
+
+    #[Groups(['conversation:read'])]
+    public function getCandidateId(): ?int
+    {
+        return $this->candidate?->getId();
+    }
+
+    #[Groups(['conversation:read'])]
+    public function getCandidateName(): ?string
+    {
+        return $this->candidate?->getFullName();
+    }
+
+    #[Groups(['conversation:read'])]
+    public function getCompanyId(): ?int
+    {
+        return $this->company?->getId();
+    }
+
+    #[Groups(['conversation:read'])]
+    public function getCompanyName(): ?string
+    {
+        return $this->company?->getCompanyName();
     }
 }
