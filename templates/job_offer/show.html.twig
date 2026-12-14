@@ -42,6 +42,13 @@
         </tbody>
     </table>
 
+    {% if is_granted('ROLE_CLIENT') %}
+        <form method="post" action="{{ path('app_job_offer_apply', {'id': job_offer.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('apply' ~ job_offer.id) }}">
+            <button class="btn">Apply</button>
+        </form>
+    {% endif %}
+
     <a href="{{ path('app_job_offer_index') }}">back to list</a>
 
     <a href="{{ path('app_job_offer_edit', {'id': job_offer.id}) }}">edit</a>

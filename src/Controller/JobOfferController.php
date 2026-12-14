@@ -2,14 +2,17 @@
 
 namespace App\Controller;
 
+use App\Entity\Application;
 use App\Entity\JobOffer;
 use App\Form\JobOfferType;
+use App\Repository\ApplicationRepository;
 use App\Repository\JobOfferRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/job/offer')]
 final class JobOfferController extends AbstractController
@@ -77,5 +80,53 @@ final class JobOfferController extends AbstractController
         }
 
         return $this->redirectToRoute('app_job_offer_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/apply', name: 'app_job_offer_apply', methods: ['POST'])]
+    #[IsGranted('ROLE_CLIENT')]
+    public function apply(
+        Request $request,
+        JobOffer $jobOffer,
+        EntityManagerInterface $entityManager,
+        ApplicationRepository $applicationRepository
+    ): Response {
+        if (!$this->isCsrfTokenValid('apply'.$jobOffer->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('error', 'Invalid request.');
+
+            return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
+        }
+
+        $user = $this->getUser();
+        $candidateProfile = $user->getCandidateProfile();
+
+        if (!$candidateProfile) {
+            $this->addFlash('error', 'You need a candidate profile to apply.');
+
+            return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
+        }
+
+        $existing = $applicationRepository->findOneBy([
+            'candidate' => $candidateProfile,
+            'jobOffer' => $jobOffer,
+        ]);
+
+        if ($existing) {
+            $this->addFlash('error', 'You already applied to this offer.');
+
+            return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
+        }
+
+        $application = new Application();
+        $application->setCandidate($candidateProfile);
+        $application->setJobOffer($jobOffer);
+        $application->setStatus('pending');
+        $application->setAppliedAt(new \DateTimeImmutable());
+
+        $entityManager->persist($application);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Application submitted!');
+
+        return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
     }
 }
