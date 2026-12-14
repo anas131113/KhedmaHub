@@ -4,7 +4,7 @@
 
 {% block body %}
     <h1>JobOffer</h1>
-
+    
     <table class="table">
         <tbody>
             <tr>
@@ -46,6 +46,17 @@
         <form method="post" action="{{ path('app_job_offer_apply', {'id': job_offer.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('apply' ~ job_offer.id) }}">
             <button class="btn">Apply</button>
+        </form>
+    {% endif %}
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <form method="post" action="{{ path('app_job_offer_approve', {'id': job_offer.id}) }}" style="display:inline-block">
+            <input type="hidden" name="_token" value="{{ csrf_token('approve' ~ job_offer.id) }}">
+            <button class="btn">Approve</button>
+        </form>
+        <form method="post" action="{{ path('app_job_offer_reject', {'id': job_offer.id}) }}" style="display:inline-block">
+            <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ job_offer.id) }}">
+            <button class="btn">Reject</button>
         </form>
     {% endif %}
 

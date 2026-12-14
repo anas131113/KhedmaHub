@@ -129,4 +129,30 @@ final class JobOfferController extends AbstractController
 
         return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
     }
+
+    #[Route('/{id}/approve', name: 'app_job_offer_approve', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function approve(Request $request, JobOffer $jobOffer, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('approve'.$jobOffer->getId(), $request->getPayload()->getString('_token'))) {
+            $jobOffer->setStatus('approved');
+            $entityManager->flush();
+            $this->addFlash('success', 'Job offer approved.');
+        }
+
+        return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
+    }
+
+    #[Route('/{id}/reject', name: 'app_job_offer_reject', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function reject(Request $request, JobOffer $jobOffer, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('reject'.$jobOffer->getId(), $request->getPayload()->getString('_token'))) {
+            $jobOffer->setStatus('rejected');
+            $entityManager->flush();
+            $this->addFlash('success', 'Job offer rejected.');
+        }
+
+        return $this->redirectToRoute('app_job_offer_show', ['id' => $jobOffer->getId()]);
+    }
 }
