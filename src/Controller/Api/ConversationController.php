@@ -3,34 +3,51 @@
 namespace App\Controller\Api;
 
 use App\Entity\Conversation;
+use App\Entity\User;
 use App\Repository\ConversationRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/conversations', name: 'api_conversation_', requirements: ['id' => '\d+'])]
-#[IsGranted('ROLE_ADMIN')]
 final class ConversationController extends AbstractApiController
 {
     private const READ = ['groups' => ['conversation:read']];
     private const WRITE = ['conversation:write'];
 
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(ConversationRepository $conversationRepository): JsonResponse
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    public function index(ConversationRepository $conversationRepository, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->json($conversationRepository->findAll(), context: self::READ);
+        // Admins see everything, candidates only their own.
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $conversations = $conversationRepository->findAll();
+        } else {
+            $candidate = $user->getCandidateProfile();
+            $conversations = $candidate ? $conversationRepository->findBy(['candidate' => $candidate]) : [];
+        }
+
+        return $this->json($conversations, context: self::READ);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(Conversation $conversation): JsonResponse
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    public function show(Conversation $conversation, #[CurrentUser] User $user): JsonResponse
     {
+        if (!$this->isGranted('ROLE_ADMIN') && $conversation->getCandidate() !== $user->getCandidateProfile()) {
+            throw $this->createAccessDeniedException();
+        }
+
         return $this->json($conversation, context: self::READ);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
         $conversation = new Conversation();
@@ -44,6 +61,7 @@ final class ConversationController extends AbstractApiController
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function update(Request $request, Conversation $conversation, EntityManagerInterface $entityManager): JsonResponse
     {
         $this->hydrate($request, $conversation, self::WRITE);
@@ -53,6 +71,7 @@ final class ConversationController extends AbstractApiController
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function delete(Conversation $conversation, EntityManagerInterface $entityManager): JsonResponse
     {
         $entityManager->remove($conversation);

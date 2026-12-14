@@ -21,12 +21,15 @@ final class ApplicationController extends AbstractApiController
     private const WRITE = ['application:write'];
 
     #[Route('', name: 'index', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function index(ApplicationRepository $applicationRepository, #[CurrentUser] User $user): JsonResponse
     {
-        // Admins see everything, candidates only their own.
+        // Admins see everything, companies what their offers received, candidates only their own.
         if ($this->isGranted('ROLE_ADMIN')) {
             $applications = $applicationRepository->findAll();
+        } elseif ($this->isGranted('ROLE_ENTERPRISE')) {
+            $company = $user->getCompanyProfile();
+            $applications = $company ? $applicationRepository->findByCompany($company) : [];
         } else {
             $candidate = $user->getCandidateProfile();
             $applications = $candidate ? $applicationRepository->findBy(['candidate' => $candidate]) : [];
@@ -36,10 +39,14 @@ final class ApplicationController extends AbstractApiController
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT")'))]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_CLIENT") or is_granted("ROLE_ENTERPRISE")'))]
     public function show(Application $application, #[CurrentUser] User $user): JsonResponse
     {
-        if (!$this->isGranted('ROLE_ADMIN') && $application->getCandidate() !== $user->getCandidateProfile()) {
+        $canRead = $this->isGranted('ROLE_ADMIN')
+            || ($this->isGranted('ROLE_CLIENT') && $application->getCandidate() === $user->getCandidateProfile())
+            || ($this->isGranted('ROLE_ENTERPRISE') && $application->getJobOffer()->getCompany() === $user->getCompanyProfile());
+
+        if (!$canRead) {
             throw $this->createAccessDeniedException();
         }
 

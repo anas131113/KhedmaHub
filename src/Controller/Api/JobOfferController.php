@@ -26,12 +26,25 @@ final class JobOfferController extends AbstractApiController
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(JobOfferRepository $jobOfferRepository): JsonResponse
     {
-        return $this->json($jobOfferRepository->findAll(), context: self::READ);
+        // Admins need pending offers to review them; companies also see all of their own.
+        $jobOffers = $this->isGranted('ROLE_ADMIN')
+            ? $jobOfferRepository->findAll()
+            : $jobOfferRepository->findVisible($this->findCompany());
+
+        return $this->json($jobOffers, context: self::READ);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(JobOffer $jobOffer): JsonResponse
     {
+        if (JobOffer::STATUS_APPROVED !== $jobOffer->getStatus()
+            && !$this->isGranted('ROLE_ADMIN')
+            && $jobOffer->getCompany() !== $this->findCompany()
+        ) {
+            // 404 rather than 403: do not reveal that an unapproved offer exists.
+            throw $this->createNotFoundException();
+        }
+
         return $this->json($jobOffer, context: self::READ);
     }
 
@@ -43,7 +56,7 @@ final class JobOfferController extends AbstractApiController
         // otherwise a company could post as another one, or approve its own offer.
         $jobOffer = new JobOffer();
         $jobOffer->setCompany($this->getCompany());
-        $jobOffer->setStatus('pending');
+        $jobOffer->setStatus(JobOffer::STATUS_PENDING);
         $jobOffer->setCreatedAt(new \DateTimeImmutable());
 
         $this->hydrate($request, $jobOffer, self::WRITE);
@@ -60,6 +73,12 @@ final class JobOfferController extends AbstractApiController
         $this->denyUnlessOwner($jobOffer);
 
         $this->hydrate($request, $jobOffer, self::WRITE);
+
+        // The reviewed content changed: an admin has to approve it again.
+        if (JobOffer::STATUS_APPROVED === $jobOffer->getStatus()) {
+            $jobOffer->setStatus(JobOffer::STATUS_PENDING);
+        }
+
         $entityManager->flush();
 
         return $this->json($jobOffer, context: self::READ);
@@ -89,6 +108,10 @@ final class JobOfferController extends AbstractApiController
 
         if (!$candidateProfile) {
             return $this->error('You need a candidate profile to apply.', Response::HTTP_BAD_REQUEST);
+        }
+
+        if (JobOffer::STATUS_APPROVED !== $jobOffer->getStatus()) {
+            return $this->error('This job offer is not open for applications.', Response::HTTP_CONFLICT);
         }
 
         $existing = $applicationRepository->findOneBy([
@@ -126,7 +149,7 @@ final class JobOfferController extends AbstractApiController
     #[IsGranted('ROLE_ADMIN')]
     public function approve(JobOffer $jobOffer, EntityManagerInterface $entityManager): JsonResponse
     {
-        $jobOffer->setStatus('approved');
+        $jobOffer->setStatus(JobOffer::STATUS_APPROVED);
         $this->notifyCompany($jobOffer, sprintf('Your job offer "%s" was approved.', $jobOffer->getTitle()), $entityManager);
         $entityManager->flush();
 
@@ -137,18 +160,23 @@ final class JobOfferController extends AbstractApiController
     #[IsGranted('ROLE_ADMIN')]
     public function reject(JobOffer $jobOffer, EntityManagerInterface $entityManager): JsonResponse
     {
-        $jobOffer->setStatus('rejected');
+        $jobOffer->setStatus(JobOffer::STATUS_REJECTED);
         $this->notifyCompany($jobOffer, sprintf('Your job offer "%s" was rejected.', $jobOffer->getTitle()), $entityManager);
         $entityManager->flush();
 
         return $this->json(['message' => 'Job offer rejected.', 'jobOffer' => $jobOffer], context: self::READ);
     }
 
-    private function getCompany(): CompanyProfile
+    private function findCompany(): ?CompanyProfile
     {
         $user = $this->getUser();
 
-        return ($user instanceof User ? $user->getCompanyProfile() : null)
+        return $user instanceof User ? $user->getCompanyProfile() : null;
+    }
+
+    private function getCompany(): CompanyProfile
+    {
+        return $this->findCompany()
             ?? throw $this->createAccessDeniedException('This account has no company profile.');
     }
 

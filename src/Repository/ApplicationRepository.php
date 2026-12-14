@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Application;
+use App\Entity\CompanyProfile;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,22 @@ class ApplicationRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Application::class);
+    }
+
+    /**
+     * Applications submitted to the job offers of a company.
+     *
+     * @return Application[]
+     */
+    public function findByCompany(CompanyProfile $company): array
+    {
+        return $this->createQueryBuilder('a')
+            ->join('a.jobOffer', 'j')
+            ->where('j.company = :company')
+            ->setParameter('company', $company)
+            ->orderBy('a.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**
