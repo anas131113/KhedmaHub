@@ -30,11 +30,6 @@ class Application
     #[Assert\NotNull]
     private ?\DateTimeImmutable $appliedAt = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Groups(['application:read', 'application:write'])]
-    #[Assert\Length(max: 255)]
-    private ?string $cvPath = null;
-
     #[ORM\ManyToOne(inversedBy: 'applications')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['application:write'])]
@@ -85,18 +80,6 @@ class Application
     public function setAppliedAt(\DateTimeImmutable $appliedAt): static
     {
         $this->appliedAt = $appliedAt;
-
-        return $this;
-    }
-
-    public function getCvPath(): ?string
-    {
-        return $this->cvPath;
-    }
-
-    public function setCvPath(?string $cvPath): static
-    {
-        $this->cvPath = $cvPath;
 
         return $this;
     }
@@ -165,6 +148,15 @@ class Application
     public function getCandidateName(): ?string
     {
         return $this->candidate?->getFullName();
+    }
+
+    /**
+     * The CV is the candidate's current profile CV, served by GET /api/candidate-profile/{candidateId}/cv.
+     */
+    #[Groups(['application:read'])]
+    public function getCandidateHasCv(): bool
+    {
+        return (bool) $this->candidate?->hasCv();
     }
 
     #[Groups(['application:read'])]

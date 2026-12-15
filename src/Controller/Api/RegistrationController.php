@@ -12,7 +12,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class RegistrationController extends AbstractApiController
@@ -23,7 +25,17 @@ final class RegistrationController extends AbstractApiController
         UserPasswordHasherInterface $passwordHasher,
         UserRepository $userRepository,
         EntityManagerInterface $entityManager,
+        RateLimiterFactory $registrationLimiter,
     ): JsonResponse {
+        // Against bulk account creation: counted per client IP, before anything else is done.
+        $limit = $registrationLimiter->create($request->getClientIp())->consume();
+        if (!$limit->isAccepted()) {
+            throw new TooManyRequestsHttpException(
+                max(1, $limit->getRetryAfter()->getTimestamp() - time()),
+                'Too many registration attempts, please try again later.',
+            );
+        }
+
         $data = new RegistrationRequest();
         $this->hydrate($request, $data);
 

@@ -15,6 +15,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * - The real type comes from the file's content (finfo, getimagesize), never from the
  *   client's file name, extension or Content-Type header, and must be on a whitelist.
  * - Size is checked against the bytes actually received before the content is inspected.
+ * - Images are decoded and re-encoded with GD: only the pixels are kept, so anything hidden in
+ *   the original (trailing data, comments, EXIF/metadata) is dropped. A JPEG's EXIF orientation
+ *   is applied to the pixels first, so phone photos stay upright once the metadata is gone.
  * - Files get a random server-side name, so there is no path traversal and no way to
  *   overwrite someone else's file; the original name is discarded.
  * - Files live outside public/ (var/uploads by default) and are only served by a controller.
@@ -130,13 +133,19 @@ final class FileUploader
             throw new HttpException(Response::HTTP_BAD_REQUEST, 'The file is empty.');
         }
 
-        $extension = 'pdf' === $config['types'][0]
-            ? $this->verifyPdf($file->getPathname())
-            : $this->verifyImage($file->getPathname());
-
         $directory = $this->directory($kind);
+
+        if ('pdf' === $config['types'][0]) {
+            $fileName = bin2hex(random_bytes(16)).'.'.$this->verifyPdf($file->getPathname());
+            $file->move($directory, $fileName);
+
+            return $fileName;
+        }
+
+        $extension = $this->verifyImage($file->getPathname());
         $fileName = bin2hex(random_bytes(16)).'.'.$extension;
-        $file->move($directory, $fileName);
+        // The upload itself is never stored: only GD's fresh encoding of its pixels.
+        $this->reencodeImage($file->getPathname(), $extension, $directory.\DIRECTORY_SEPARATOR.$fileName);
 
         return $fileName;
     }
@@ -215,6 +224,88 @@ final class FileUploader
         }
 
         return $type['ext'];
+    }
+
+    /**
+     * Writes a new image from the decoded pixels only, through a temporary file so that a
+     * half-written image never appears under its final name.
+     */
+    private function reencodeImage(string $source, string $extension, string $target): void
+    {
+        if (!\function_exists('imagecreatefromstring')) {
+            // Fail closed: never store an image that could not be cleaned.
+            throw new \LogicException('The GD extension is required to store images.');
+        }
+
+        $image = @imagecreatefromstring((string) file_get_contents($source));
+        if (false === $image) {
+            throw new HttpException(Response::HTTP_UNSUPPORTED_MEDIA_TYPE, 'Only JPEG, PNG or WebP images are allowed.');
+        }
+
+        $temporary = $target.'.tmp';
+
+        try {
+            if ('jpg' === $extension) {
+                $image = $this->applyExifOrientation($image, $source);
+            } else {
+                // Keep transparency for PNG and WebP.
+                imagealphablending($image, false);
+                imagesavealpha($image, true);
+            }
+
+            $written = match ($extension) {
+                'jpg' => imagejpeg($image, $temporary, 90),
+                'png' => imagepng($image, $temporary, 6),
+                'webp' => imagewebp($image, $temporary, 90),
+            };
+
+            if (!$written || !rename($temporary, $target)) {
+                throw new \RuntimeException('The image could not be saved.');
+            }
+        } finally {
+            unset($image); // GdImage is freed with the object (imagedestroy() is deprecated in PHP 8.5).
+            if (is_file($temporary)) {
+                @unlink($temporary);
+            }
+        }
+    }
+
+    /**
+     * Turns the pixels the way the EXIF Orientation tag (1-8) says the image must be displayed.
+     * Re-encoding drops the tag, so without this a portrait phone photo would be stored sideways.
+     * Without the exif extension, or with no or a broken tag, the image is kept as it is.
+     */
+    private function applyExifOrientation(\GdImage $image, string $source): \GdImage
+    {
+        if (!\function_exists('exif_read_data')) {
+            return $image;
+        }
+
+        $exif = @exif_read_data($source);
+        $orientation = \is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        // [flip to apply first (or null), then rotation in degrees counter-clockwise, as imagerotate() expects].
+        [$flip, $angle] = match ($orientation) {
+            2 => [\IMG_FLIP_HORIZONTAL, 0],  // mirrored
+            3 => [null, 180],                // upside down
+            4 => [\IMG_FLIP_VERTICAL, 0],    // mirrored and upside down
+            5 => [\IMG_FLIP_VERTICAL, -90],  // transpose
+            6 => [null, -90],                // quarter turn clockwise (the usual portrait phone photo)
+            7 => [\IMG_FLIP_HORIZONTAL, -90],// transverse
+            8 => [null, 90],                 // quarter turn counter-clockwise
+            default => [null, 0],            // 1 (upright), missing or invalid
+        };
+
+        if (null !== $flip) {
+            imageflip($image, $flip);
+        }
+
+        if (0 !== $angle) {
+            $image = imagerotate($image, $angle, 0)
+                ?: throw new \RuntimeException('The image could not be rotated.');
+        }
+
+        return $image;
     }
 
     private function verifyPdf(string $path): string

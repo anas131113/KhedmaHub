@@ -14,8 +14,17 @@
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
         {% if frankenphp_hot_reload %}
         <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {# Pinned versions with Subresource Integrity: the browser refuses to run anything else.
+           To upgrade, change the version and recompute the hash of the exact URL:
+           curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A #}
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph@0.8.0/dist/idiomorph.min.js"
+                integrity="sha384-e8O/d5cD6uoo78UI/d99hf1dEsbvkgBZNIetwKEi79V9qexl0Bdc2wxEqLEaj58U"
+                crossorigin="anonymous"></script>
+        {# jsDelivr generates +esm bundles and could rebuild one; the hash would then no longer match
+           and the browser would block it (fail closed): hot reload stops until the hash is updated. #}
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload@1.0.2/+esm"
+                integrity="sha384-UqwEF7HspWCW602ORWtiLonKLD31ypDFt5yD4QDsm/EbWmRia6l7O0G0FmbcHkwx"
+                crossorigin="anonymous" type="module"></script>
         {% endif %}
     </head>
     <body>

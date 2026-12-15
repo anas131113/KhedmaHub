@@ -1,0 +1,8 @@
+framework:
+    rate_limiter:
+        # Account creation, shared by POST /api/register and the /register form, keyed by client IP.
+        # Every attempt counts (also failed ones), which also slows down probing for existing emails.
+        registration:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
