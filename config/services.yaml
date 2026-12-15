@@ -4,6 +4,9 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Uploaded files live outside public/: they are only ever served through a controller.
+    app.upload_dir_default: '%kernel.project_dir%/var/uploads'
+    app.upload_dir: '%env(default:app.upload_dir_default:UPLOAD_DIR)%'
 
 services:
     # default configuration for services in *this* file
@@ -19,6 +22,10 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+
+    App\Service\FileUploader:
+        arguments:
+            $uploadDir: '%app.upload_dir%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

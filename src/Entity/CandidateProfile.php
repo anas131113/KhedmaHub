@@ -7,6 +7,9 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CandidateProfileRepository::class)]
 class CandidateProfile
@@ -14,15 +17,30 @@ class CandidateProfile
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['candidate_profile:read'])]
     private ?int $id = null;
 
+    /** Server-generated file name in the CV upload directory; never exposed in the API. */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $cvPath = null;
 
+    /** Server-generated file name in the photo upload directory; never exposed in the API. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $photoPath = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['candidate_profile:read', 'candidate_profile:edit'])]
+    #[Assert\Length(max: 2000)]
     private ?string $bio = null;
 
+    #[ORM\Column(length: 30, nullable: true)]
+    #[Groups(['candidate_profile:read', 'candidate_profile:edit'])]
+    #[Assert\Regex(pattern: '/^\+?[0-9][0-9 .()\-]{5,24}$/', message: 'This is not a valid phone number.')]
+    private ?string $phone = null;
+
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['candidate_profile:read', 'candidate_profile:edit'])]
+    #[Assert\Length(max: 255)]
     private ?string $location = null;
 
     #[ORM\OneToOne(inversedBy: 'candidateProfile', cascade: ['persist', 'remove'])]
@@ -57,6 +75,56 @@ class CandidateProfile
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    #[Groups(['candidate_profile:read'])]
+    public function getFirstName(): ?string
+    {
+        return $this->user?->getFirstName();
+    }
+
+    #[Groups(['candidate_profile:read'])]
+    public function getLastName(): ?string
+    {
+        return $this->user?->getLastName();
+    }
+
+    #[Groups(['candidate_profile:read'])]
+    #[SerializedName('hasPhoto')]
+    public function hasPhoto(): bool
+    {
+        return null !== $this->photoPath;
+    }
+
+    #[Groups(['candidate_profile:read'])]
+    #[SerializedName('hasCv')]
+    public function hasCv(): bool
+    {
+        return null !== $this->cvPath;
+    }
+
+    public function getPhotoPath(): ?string
+    {
+        return $this->photoPath;
+    }
+
+    public function setPhotoPath(?string $photoPath): static
+    {
+        $this->photoPath = $photoPath;
+
+        return $this;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): static
+    {
+        $this->phone = $phone;
+
+        return $this;
     }
 
     public function getCvPath(): ?string

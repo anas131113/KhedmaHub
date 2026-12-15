@@ -63,6 +63,34 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
+     * Refuses any body field that is not explicitly allowed, rather than silently ignoring it,
+     * so a client never believes it changed something like an id, an owner or a status.
+     *
+     * @param list<string> $allowed
+     *
+     * @throws ApiValidationException rendered as a 400 JSON response
+     */
+    protected function rejectUnknownFields(Request $request, array $allowed): void
+    {
+        $data = $request->toArray();
+        $errors = [];
+
+        foreach (array_keys($data) as $field) {
+            if (!\in_array($field, $allowed, true)) {
+                $errors[(string) $field][] = sprintf('This field cannot be changed here. Allowed fields: %s.', implode(', ', $allowed));
+            }
+        }
+
+        if (!$data) {
+            $errors['body'][] = sprintf('Send at least one of: %s.', implode(', ', $allowed));
+        }
+
+        if ($errors) {
+            throw new ApiValidationException($errors);
+        }
+    }
+
+    /**
      * Translates a property path into the name used in the JSON body ("skills[0]" => "skillIds[0]").
      */
     private function fieldName(string $path, object $object, array $context): string

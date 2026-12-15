@@ -25,6 +25,10 @@ security:
         success_handler: lexik_jwt_authentication.handler.authentication_success
         failure_handler: lexik_jwt_authentication.handler.authentication_failure
       jwt: ~
+      # Brute-force protection: 5 failed logins per email+IP, 25 per IP, per minute.
+      login_throttling:
+        max_attempts: 5
+        interval: '1 minute'
     main:
       lazy: true
       provider: app_user_provider
@@ -32,6 +36,9 @@ security:
         login_path: app_login
         check_path: app_login
         enable_csrf: true
+      login_throttling:
+        max_attempts: 5
+        interval: '1 minute'
       logout:
         path: app_logout
         # where to redirect after logout
@@ -50,6 +57,7 @@ security:
     # endpoint with #[IsGranted] in src/Controller/Api.
     - { path: ^/api/(login_check|register)$, roles: PUBLIC_ACCESS }
     - { path: ^/api/(job-offers|categories|skills)(/|$), roles: PUBLIC_ACCESS, methods: [GET] }
+    - { path: ^/api/company-profile/\d+/logo$, roles: PUBLIC_ACCESS, methods: [GET] }
     - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
     - { path: ^/login, roles: PUBLIC_ACCESS }
     - { path: ^/register, roles: PUBLIC_ACCESS }
