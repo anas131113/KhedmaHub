@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Application;
+use App\Entity\CandidateProfile;
 use App\Entity\CompanyProfile;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -31,6 +32,23 @@ class ApplicationRepository extends ServiceEntityRepository
             ->orderBy('a.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Whether the candidate applied to at least one job offer of the company.
+     */
+    public function hasCandidateAppliedToCompany(CandidateProfile $candidate, CompanyProfile $company): bool
+    {
+        return null !== $this->createQueryBuilder('a')
+            ->select('a.id')
+            ->join('a.jobOffer', 'j')
+            ->where('a.candidate = :candidate')
+            ->andWhere('j.company = :company')
+            ->setParameter('candidate', $candidate)
+            ->setParameter('company', $company)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     //    /**

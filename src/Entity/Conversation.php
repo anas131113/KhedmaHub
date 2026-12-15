@@ -26,7 +26,7 @@ class Conversation
 
     #[ORM\ManyToOne(inversedBy: 'conversations')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['conversation:write'])]
+    #[Groups(['conversation:write', 'conversation:start'])]
     #[SerializedName('candidateId')]
     #[Assert\NotNull]
     private ?CandidateProfile $candidate = null;

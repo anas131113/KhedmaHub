@@ -90,6 +90,16 @@ final class JobOfferController extends AbstractApiController
     {
         $this->denyUnlessOwner($jobOffer);
 
+        // Applications are history worth keeping: they block the deletion.
+        if (!$jobOffer->getApplications()->isEmpty()) {
+            return $this->error('This job offer has applications and cannot be deleted.', Response::HTTP_CONFLICT);
+        }
+
+        // Saved offers are only bookmarks: they go away with the offer.
+        foreach ($jobOffer->getSavedOffers() as $savedOffer) {
+            $entityManager->remove($savedOffer);
+        }
+
         $entityManager->remove($jobOffer);
         $entityManager->flush();
 
