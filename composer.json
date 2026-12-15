@@ -87,7 +87,19 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bin/phpunit"
+        ],
+        "test:reset": [
+            "@putenv APP_ENV=test",
+            "@php tests/bootstrap.php --reset"
         ]
+    },
+    "scripts-descriptions": {
+        "test": "Run the PHPUnit suite against its own SQLite database (var/test/test.db).",
+        "test:reset": "Recreate the test database, uploads and generated fixtures from scratch (never touches the dev database)."
     },
     "conflict": {
         "symfony/symfony": "*"

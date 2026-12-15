@@ -1,0 +1,10 @@
+# Loaded only in the "test" environment (after services.yaml).
+parameters:
+    # Uploads made by the test suite go to a throwaway folder, never to var/uploads.
+    app.upload_dir: '%kernel.project_dir%/var/test/uploads'
+
+services:
+    # SQLite does not enforce foreign keys unless asked to. Enforcing them makes the test
+    # database behave like MySQL, so deletion rules are tested for real.
+    Doctrine\DBAL\Driver\AbstractSQLiteDriver\Middleware\EnableForeignKeys:
+        tags: [doctrine.middleware]

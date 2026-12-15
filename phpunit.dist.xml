@@ -17,6 +17,13 @@
         <server name="SHELL_VERBOSITY" value="-1" />
     </php>
 
+    <!-- Tests that need internet access (CDN integrity hashes) are skipped by default; see README, "Running the tests". -->
+    <groups>
+        <exclude>
+            <group>network</group>
+        </exclude>
+    </groups>
+
     <testsuites>
         <testsuite name="Project Test Suite">
             <directory>tests</directory>
