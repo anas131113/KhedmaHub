@@ -1,5 +1,5 @@
-@import "@fontsource-variable/inter/latin.css";
-@import "@fontsource-variable/plus-jakarta-sans/latin.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
 :root {
   --ink: #101828;
   --accent: #5546e8;
