@@ -166,12 +166,13 @@ export function useAction() {
   return useMutation({
     mutationFn: (action: () => Promise<void>) => action(),
     onError: (e) => toast(e.message),
-    onSettled: () => cache.invalidateQueries(),
+    onSuccess: () => cache.invalidateQueries(),
   });
 }
 export const date = (s: string, time = false) =>
   new Date(s).toLocaleString("fr-TN", {
     dateStyle: "medium",
     timeStyle: time ? "short" : undefined,
+    hourCycle: "h23",
     timeZone: "Africa/Tunis",
   });

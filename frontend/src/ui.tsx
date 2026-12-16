@@ -98,7 +98,7 @@ export function Field({
         <input
           {...attrs}
           type={type}
-          minLength={type === "password" || type === "tel" ? 6 : undefined}
+          minLength={name === "password" || type === "tel" ? 6 : undefined}
         />
       )}
     </label>
