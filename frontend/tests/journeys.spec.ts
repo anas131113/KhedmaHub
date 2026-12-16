@@ -20,15 +20,22 @@ async function check(page: Page, name: string) {
       });
   }
 }
-test("accueil et mouvement réduit", async ({ page }) => {
+test("landing page and reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { name: /Your next opportunity/ }),
+  ).toBeVisible();
   await expect(page.locator(".resume")).toBeVisible();
   await expect(page.locator(".resume")).toHaveCSS("animation-name", "none");
   await page.waitForLoadState("networkidle");
   await check(page, "accueil");
 });
-test("parcours sur API de test isolée", async ({ browser, request }) => {
+test("candidate and employer journeys on the isolated API", async ({
+  browser,
+  request,
+}) => {
   const api = process.env.TEST_API,
     token = process.env.TEST_ADMIN_TOKEN;
   test.skip(
@@ -51,7 +58,7 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
   ) => {
     await expect(p.locator("input[type=file]")).toBeEnabled();
     await p.locator("input[type=file]").setInputFiles(file);
-    await expect(p.getByText("Fichier enregistré")).toBeVisible();
+    await expect(p.getByText("File uploaded")).toBeVisible();
   };
   async function account(isCompany: boolean) {
     const p = await browser.newPage({ baseURL: "http://localhost:3000" });
@@ -69,10 +76,10 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
       lastName: "Test",
       ...credentials,
     });
-    await btn(p, "Créer mon compte").click();
+    await btn(p, "Create my account").click();
     await p.waitForURL("**/connexion");
     await fill(p, credentials);
-    await btn(p, "Se connecter").click();
+    await btn(p, "Log in").click();
     await p.waitForURL("**/" + role);
     await p.goto(isCompany ? "/candidat" : "/entreprise");
     await expect(p).toHaveURL(new RegExp("/" + role + "$"));
@@ -84,8 +91,8 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
         ? { companyName: "Atelier Test", description: "Entreprise de test" }
         : { bio: "Développement web" }),
     });
-    await btn(p, "Enregistrer").click();
-    await expect(p.getByText("Profil mis à jour")).toBeVisible();
+    await btn(p, "Save").click();
+    await expect(p.getByText("Profile updated")).toBeVisible();
     await upload(p, {
       name: "test.png",
       mimeType: "image/png",
@@ -106,13 +113,13 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
   const response = e.waitForResponse(
     (r) => r.url() === root + "job-offers" && r.request().method() === "POST",
   );
-  await btn(e, "Enregistrer l’offre").click();
+  await btn(e, "Save job").click();
   const job = await (await response).json();
   expect(job.status).toBe("pending");
   await e.waitForURL("**/entreprise/offres");
   await e.goto("/entreprise/modifier/" + job.id);
   await fill(e, { title: "Développeur React" });
-  await btn(e, "Enregistrer l’offre").click();
+  await btn(e, "Save job").click();
   await e.waitForURL("**/entreprise/offres");
   expect(
     (
@@ -147,8 +154,8 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
   ).toBe(403);
   const input = c.locator("input[type=file]");
   for (const [size, msg] of [
-    [5 * 1024 * 1024 + 1, "Fichier vide ou trop volumineux."],
-    [10, "Sélectionnez un PDF."],
+    [5 * 1024 * 1024 + 1, "The file is empty or too large."],
+    [10, "Choose a PDF file."],
   ] as const) {
     await expect(input).toBeEnabled();
     await input.setInputFiles({
@@ -166,10 +173,10 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
   await expect(c.locator("iframe")).toBeVisible();
   await c.goto("/offres?q=React&lieu=Tunis");
   await c.locator('a[href="/offres/' + job.id + '"]').click();
-  await btn(c, "Enregistrer").click();
-  await expect(btn(c, "Retirer")).toBeVisible();
-  await btn(c, "Postuler").click();
-  await expect(btn(c, "Candidature envoyée")).toBeVisible();
+  await btn(c, "Save").click();
+  await expect(btn(c, "Remove")).toBeVisible();
+  await btn(c, "Apply").click();
+  await expect(btn(c, "Application submitted")).toBeVisible();
   const headers = {
     Authorization: "Bearer " + (await c.evaluate(() => sessionStorage.jwt)),
   };
@@ -187,31 +194,32 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
     ).status(),
   ).toBe(409);
   await c.goto("/candidat/candidatures");
-  await c.getByText("Voir la candidature").click();
+  await c.getByText("View application").click();
   await c.waitForURL("**/candidat/candidatures/*");
   await expect(c.locator("article").getByText("pending")).toBeVisible();
   await c.goto("/candidat/favoris");
-  await btn(c, "Retirer").click();
-  await expect(
-    c.getByText("Enregistrez une offre pour la retrouver ici."),
-  ).toBeVisible();
+  await btn(c, "Remove").click();
+  await expect(c.getByText("Save a job to find it here.")).toBeVisible();
   await e.goto("/entreprise/candidatures");
-  await e.getByText("Voir la candidature").click();
+  await e.getByText("View application").click();
   await expect(e.locator("iframe")).toBeVisible();
-  await btn(e, "Contacter").click();
-  await e.getByPlaceholder("Votre message…").fill("Bonjour Amine");
-  await btn(e, "Envoyer").click();
+  await btn(e, "Contact applicant").click();
+  await e.getByPlaceholder("Your message…").fill("Bonjour Amine");
+  await btn(e, "Send").click();
   await expect(e.getByText("Bonjour Amine")).toBeVisible();
   await c.goto("/candidat/messages");
   await c.getByText("Atelier Test").click();
-  await c.getByPlaceholder("Votre message…").fill("Bonjour, merci !");
-  await btn(c, "Envoyer").click();
-  await expect(c.getByText("Bonjour, merci !")).toBeVisible();
+  await c.getByPlaceholder("Your message…").fill("Hello, merci !");
+  await btn(c, "Send").click();
+  await expect(c.getByText("Hello, merci !")).toBeVisible();
   await check(c, "messages");
   await e.goto("/entreprise/notifications");
-  await btn(e, "Tout marquer comme lu").click();
+  await btn(e, "Mark all as read").click();
   await expect(
-    e.locator("small:visible").filter({ hasText: /· Lue/ }).first(),
+    e
+      .locator("small:visible")
+      .filter({ hasText: /· Read/ })
+      .first(),
   ).toBeVisible();
   for (const [p, role] of [
     [c, "candidat"],
@@ -223,7 +231,7 @@ test("parcours sur API de test isolée", async ({ browser, request }) => {
     ).toBeVisible();
     await p.waitForLoadState("networkidle");
     await check(p, role);
-    await btn(p, "Déconnexion").click();
+    await btn(p, "Log out").click();
     await p.waitForURL("http://localhost:3000/");
     await p.close();
   }

@@ -49,12 +49,12 @@ export function Entry({
       <div className="between">
         {!detail && (
           <Link className="link" to={home + "/candidatures/" + a.id}>
-            Voir la candidature →
+            View application →
           </Link>
         )}
         {company && (
           <>
-            <span>{a.candidateHasCv ? "CV disponible" : "Sans CV"}</span>
+            <span>{a.candidateHasCv ? "CV available" : "No CV"}</span>
             <button
               disabled={action.isPending}
               onClick={() =>
@@ -66,7 +66,7 @@ export function Entry({
                 })
               }
             >
-              Contacter
+              Contact applicant
             </button>
           </>
         )}
@@ -98,26 +98,26 @@ export function Applications() {
     );
   return (
     <div className="stack">
-      <h1>{company ? "Candidatures reçues" : "Mes candidatures"}</h1>
+      <h1>{company ? "Received applications" : "My applications"}</h1>
       <div className="grid">
         <input
           type="search"
-          aria-label="Rechercher"
-          placeholder={company ? "Nom ou poste" : "Poste"}
+          aria-label="Search"
+          placeholder={company ? "Name or job title" : "Job title"}
           onChange={(e) => set(e.target.value)}
         />
-        <select aria-label="Statut" onChange={(e) => filter(e.target.value)}>
-          <option value="">Tous les statuts</option>
+        <select aria-label="Status" onChange={(e) => filter(e.target.value)}>
+          <option value="">All statuses</option>
           {[...new Set(q.data?.map((a) => a.status))].map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
       </div>
-      <State q={q} empty="Aucune candidature pour le moment.">
+      <State q={q} empty="No applications yet.">
         {rows?.map((a) => (
           <Entry key={a.id} a={a} />
         ))}
-        {!rows?.length && <p>Aucune correspondance.</p>}
+        {!rows?.length && <p>No matches.</p>}
       </State>
     </div>
   );
@@ -128,8 +128,8 @@ export function Favorites() {
     action = useAction();
   return (
     <div className="stack">
-      <h1>Offres enregistrées</h1>
-      <State q={q} empty="Enregistrez une offre pour la retrouver ici.">
+      <h1>Saved jobs</h1>
+      <State q={q} empty="Save a job to find it here.">
         {!jobs.data ? (
           <State q={jobs} />
         ) : (
@@ -139,17 +139,17 @@ export function Favorites() {
               <Card job={job} key={s.id} />
             ) : (
               <div className="between box" key={s.id}>
-                {s.jobOfferTitle} · Offre indisponible
+                {s.jobOfferTitle} · Job unavailable
                 <button
                   disabled={action.isPending}
                   onClick={() =>
                     action.mutate(async () => {
                       await api("saved-offers/" + s.id, "DELETE");
-                      toast("Offre retirée");
+                      toast("Job removed from saved jobs");
                     })
                   }
                 >
-                  Retirer
+                  Remove
                 </button>
               </div>
             );

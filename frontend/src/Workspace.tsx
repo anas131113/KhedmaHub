@@ -35,23 +35,23 @@ import "./workspace.css";
 export function Workspace() {
   const route = useLocation();
   const links: [string, string, typeof User][] = [
-    [home, "Tableau de bord", LayoutDashboard],
+    [home, "Dashboard", LayoutDashboard],
     company
-      ? [home + "/offres", "Mes offres", BriefcaseBusiness]
-      : ["/offres", "Explorer les offres", Search],
+      ? [home + "/offres", "My job posts", BriefcaseBusiness]
+      : ["/offres", "Browse jobs", Search],
     company
-      ? [home + "/publier", "Publier une offre", Plus]
-      : [home + "/favoris", "Offres enregistrées", Bookmark],
+      ? [home + "/publier", "Post a job", Plus]
+      : [home + "/favoris", "Saved jobs", Bookmark],
     [
       home + "/candidatures",
-      company ? "Candidatures reçues" : "Mes candidatures",
+      company ? "Received applications" : "My applications",
       Files,
     ],
     [home + "/messages", "Messages", MessagesSquare],
     [home + "/notifications", "Notifications", Bell],
-    [home + "/profil", company ? "Profil entreprise" : "Mon profil", User],
+    [home + "/profil", company ? "Company profile" : "My profile", User],
   ];
-  if (candidate) links.push([home + "/cv", "Mon CV", FileText]);
+  if (candidate) links.push([home + "/cv", "My CV", FileText]);
   return (
     <div className={"desk " + (company ? "enterprise" : "")}>
       <aside className="stack">
@@ -66,13 +66,13 @@ export function Workspace() {
         </nav>
         <button className="plain" onClick={() => logout()}>
           <LogOut />
-          Déconnexion
+          Log out
         </button>
       </aside>
       <main className="stack">
         <div className="between">
           <span className="eyebrow">
-            Espace {company ? "entreprise" : "candidat"}
+            {company ? "Employer portal" : "Candidate portal"}
           </span>
           <Notifications preview key={route.pathname} />
         </div>
@@ -93,28 +93,28 @@ export function Dashboard() {
     .sort(newest);
   const metrics = [
     [
-      company ? "Mes offres" : "Favoris",
+      company ? "My job posts" : "Saved jobs",
       company ? list?.length : saved.data?.length,
       company ? "offres" : "favoris",
     ],
-    ["Candidatures", apps.data?.length, "candidatures"],
-    ["Non lues", notes.data?.filter((n) => !n.isRead).length, "notifications"],
+    ["Applications", apps.data?.length, "candidatures"],
+    ["Unread", notes.data?.filter((n) => !n.isRead).length, "notifications"],
   ];
   return (
     <State q={profile}>
       {p && (
         <div className="stack">
           <div className="welcome stack">
-            <h1>{company ? p.companyName : "Bonjour, " + p.firstName}</h1>
+            <h1>{company ? p.companyName : "Hello, " + p.firstName}</h1>
             <div className="between">
               <Link to={home + "/profil"}>
-                Profil à {completion(p)} % · Compléter ↗
+                Profile {completion(p)}% complete · Edit profile ↗
               </Link>
               <Link
                 className="btn plain"
                 to={company ? home + "/publier" : "/offres"}
               >
-                {company ? "Publier une offre" : "Explorer les offres"}
+                {company ? "Post a job" : "Browse jobs"}
                 <ArrowRight />
               </Link>
             </div>
@@ -129,7 +129,7 @@ export function Dashboard() {
           </div>
           {company && list && (
             <div className="box stack">
-              <h3>État des offres</h3>
+              <h3>Job post status</h3>
               {["approved", "pending", "rejected"].map((s) => {
                 const n = list.filter((j) => j.status === s).length;
                 return (
@@ -144,7 +144,7 @@ export function Dashboard() {
           )}
           <div className="grid">
             <section className="stack">
-              <h3>Candidatures récentes</h3>
+              <h3>Recent applications</h3>
               <State q={apps}>
                 {apps.data
                   ?.slice()
@@ -156,7 +156,7 @@ export function Dashboard() {
               </State>
             </section>
             <section className="stack">
-              <h3>Offres récentes</h3>
+              <h3>Recent jobs</h3>
               <State q={jobs}>
                 {list?.slice(0, 5).map((j) => (
                   <Link
@@ -174,7 +174,7 @@ export function Dashboard() {
                     </small>
                   </Link>
                 ))}
-                {!list?.length && <p>Aucune offre.</p>}
+                {!list?.length && <p>No jobs yet.</p>}
               </State>
             </section>
           </div>

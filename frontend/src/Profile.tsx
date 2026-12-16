@@ -58,13 +58,13 @@ export function Media({
     };
   }, [id, kind]);
   if (error) return optional ? null : <p>{error}</p>;
-  if (!url) return <small>Chargement…</small>;
+  if (!url) return <small>Loading…</small>;
   return kind === "cv" ? (
     <div className="stack">
       <a className="btn soft" download="cv.pdf" href={url}>
-        Télécharger le CV
+        Download CV
       </a>
-      <iframe title="Aperçu du CV" src={url} width="100%" height="540" />
+      <iframe title="CV preview" src={url} width="100%" height="540" />
     </div>
   ) : (
     <img
@@ -85,26 +85,27 @@ function Upload({ p, cv }: { p: Profile; cv: boolean }) {
     if (!file || action.isPending) return;
     action.mutate(async () => {
       if (!file.size || file.size > (cv ? 5 : 2) * 1024 * 1024)
-        throw Error("Fichier vide ou trop volumineux.");
+        throw Error("The file is empty or too large.");
       if (cv) {
         if (
           file.type !== "application/pdf" ||
           (await file.slice(0, 5).text()) !== "%PDF-"
         )
-          throw Error("Sélectionnez un PDF.");
+          throw Error("Choose a PDF file.");
       } else {
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-          throw Error("Format image invalide.");
+          throw Error("Invalid image format.");
         const img = await createImageBitmap(file);
         const size = Math.max(img.width, img.height);
         img.close();
-        if (size > 2000) throw Error("Maximum 2 000 × 2 000 pixels.");
+        if (size > 2000)
+          throw Error("Maximum image dimensions are 2,000 × 2,000 pixels.");
       }
       const data = new FormData();
       data.append("file", file);
       await api(me + "/" + kind, "POST", data);
       refresh((v) => v + 1);
-      toast("Fichier enregistré");
+      toast("File uploaded");
     });
   }
   return (
@@ -119,13 +120,13 @@ function Upload({ p, cv }: { p: Profile; cv: boolean }) {
       >
         <UploadCloud />
         {action.isPending
-          ? "Envoi en cours…"
-          : (exists ? "Remplacer" : "Ajouter") + " · " + (cv ? "CV" : kind)}
+          ? "Uploading…"
+          : (exists ? "Replace" : "Add") + " · " + (cv ? "CV" : kind)}
         <small>
-          Déposez un fichier ici ou cliquez pour choisir.{" "}
+          Drop a file here or click to browse.{" "}
           {cv
-            ? "PDF, 5 Mo maximum"
-            : "JPEG, PNG ou WebP, 2 Mo et 2 000 × 2 000 px maximum"}
+            ? "PDF, up to 5 MB"
+            : "JPEG, PNG, or WebP, up to 2 MB and 2,000 × 2,000 px"}
         </small>
         <input
           type="file"
@@ -149,13 +150,11 @@ export function ProfilePage({ cv = false }: { cv?: boolean }) {
     <State q={q}>
       {p && (
         <div className="stack">
-          <h1>
-            {cv ? "Mon CV" : company ? "Profil entreprise" : "Mon profil"}
-          </h1>
+          <h1>{cv ? "My CV" : company ? "Company profile" : "My profile"}</h1>
           {!cv && (
             <>
               <p>
-                {session?.username} · Profil complété à {completion(p)} %
+                {session?.username} · Profile {completion(p)}% complete
               </p>
               <progress max="100" value={completion(p)} />
             </>
@@ -175,25 +174,29 @@ export function ProfilePage({ cv = false }: { cv?: boolean }) {
                       Object.entries(data).map(([k, v]) => [k, v || null]),
                     ),
                   );
-                  toast("Profil mis à jour");
+                  toast("Profile updated");
                 });
               }}
             >
               {company ? (
                 <Field
                   name="companyName"
-                  label="Nom de l’entreprise"
+                  label="Company name"
                   value={p.companyName}
                 />
               ) : (
                 <div className="grid">
-                  <Field name="firstName" label="Prénom" value={p.firstName} />
-                  <Field name="lastName" label="Nom" value={p.lastName} />
+                  <Field
+                    name="firstName"
+                    label="First name"
+                    value={p.firstName}
+                  />
+                  <Field name="lastName" label="Last name" value={p.lastName} />
                 </div>
               )}
               <Field
                 name={company ? "description" : "bio"}
-                label={company ? "Présentation" : "Biographie"}
+                label={company ? "About the company" : "Bio"}
                 type="area"
                 required={false}
                 max={company ? 5000 : 2000}
@@ -202,7 +205,7 @@ export function ProfilePage({ cv = false }: { cv?: boolean }) {
               <div className="grid">
                 <Field
                   name="phone"
-                  label="Téléphone"
+                  label="Phone number"
                   type="tel"
                   max={25}
                   required={false}
@@ -210,12 +213,12 @@ export function ProfilePage({ cv = false }: { cv?: boolean }) {
                 />
                 <Field
                   name="location"
-                  label="Localisation"
+                  label="Location"
                   required={false}
                   value={p.location}
                 />
               </div>
-              <button disabled={action.isPending}>Enregistrer</button>
+              <button disabled={action.isPending}>Save</button>
             </form>
           )}
         </div>

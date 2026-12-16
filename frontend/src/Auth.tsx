@@ -19,7 +19,7 @@ export function Auth({ register }: { register: boolean }) {
           action.mutate(async () => {
             if (register) {
               await api("register", "POST", body);
-              toast("Compte créé. Connectez-vous.");
+              toast("Account created. You can now log in.");
               go("/connexion");
             } else {
               const { token } = await api<{ token: string }>(
@@ -35,9 +35,9 @@ export function Auth({ register }: { register: boolean }) {
         }}
       >
         <Brand />
-        <h1>{register ? "Créer un compte" : "Bon retour !"}</h1>
+        <h1>{register ? "Create an account" : "Welcome back!"}</h1>
         {params.has("expire") && (
-          <p>Votre session a expiré. Reconnectez-vous.</p>
+          <p>Your session has expired. Please log in again.</p>
         )}
         {register && (
           <>
@@ -54,17 +54,17 @@ export function Auth({ register }: { register: boolean }) {
                     }
                     required
                   />
-                  {i ? "Je recrute des talents" : "Je recherche un emploi"}
+                  {i ? "I’m hiring" : "I’m looking for a job"}
                 </label>
               ))}
             </div>
             <div className="grid">
-              <Field name="firstName" label="Prénom" />
-              <Field name="lastName" label="Nom" />
+              <Field name="firstName" label="First name" />
+              <Field name="lastName" label="Last name" />
             </div>
           </>
         )}
-        <Field name="email" type="email" max={180} label="Adresse e-mail" />
+        <Field name="email" type="email" max={180} label="Email address" />
         <div
           style={{
             display: "grid",
@@ -76,13 +76,13 @@ export function Auth({ register }: { register: boolean }) {
           <Field
             type={visible ? "text" : "password"}
             name="password"
-            label="Mot de passe (6 caractères minimum)"
+            label="Password (at least 6 characters)"
             max={4096}
           />
           <button
             type="button"
             className="plain"
-            aria-label="Afficher le mot de passe"
+            aria-label="Show password"
             aria-pressed={visible}
             onClick={() => set(!visible)}
           >
@@ -91,13 +91,13 @@ export function Auth({ register }: { register: boolean }) {
         </div>
         <button disabled={action.isPending}>
           {action.isPending
-            ? "Veuillez patienter…"
+            ? "Please wait…"
             : register
-              ? "Créer mon compte"
-              : "Se connecter"}
+              ? "Create my account"
+              : "Log in"}
         </button>
         <Link className="link" to={register ? "/connexion" : "/inscription"}>
-          {register ? "Déjà inscrit ? Connexion" : "Créer un compte"}
+          {register ? "Already have an account? Log in" : "Create an account"}
         </Link>
       </form>
       <Art />

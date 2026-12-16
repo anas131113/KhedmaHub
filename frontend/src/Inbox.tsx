@@ -35,11 +35,11 @@ export function Messages() {
       <div className="chat">
         <div className="box stack">
           <input
-            aria-label="Rechercher une conversation"
-            placeholder="Rechercher…"
+            aria-label="Search conversations"
+            placeholder="Search…"
             onChange={(e) => set(e.target.value)}
           />
-          <State q={q} empty="Aucune discussion ouverte.">
+          <State q={q} empty="No conversations yet.">
             {rows?.map((c) => (
               <NavLink
                 className="row"
@@ -49,7 +49,7 @@ export function Messages() {
                 {name(c)}
               </NavLink>
             ))}
-            {!rows?.length && "Aucun résultat"}
+            {!rows?.length && "No results"}
           </State>
         </div>
         {id ? (
@@ -71,10 +71,10 @@ export function Messages() {
           </State>
         ) : (
           <p>
-            Sélectionnez une discussion.{" "}
+            Select a conversation.{" "}
             {company
-              ? "Contactez un candidat depuis sa candidature."
-              : "Un recruteur peut vous écrire après une candidature."}
+              ? "Open an application to contact the applicant."
+              : "A recruiter can contact you after you apply."}
           </p>
         )}
       </div>
@@ -96,7 +96,7 @@ function Thread({ c, list }: { c: Conversation; list: Message[] }) {
         className="stack"
         style={{ height: "46vh", overflow: "auto" }}
       >
-        {!list.length && <p>Aucun message.</p>}
+        {!list.length && <p>No messages yet.</p>}
         {list.map((m) => {
           const mine =
             m.senderName === (company ? c.companyName : c.candidateName) &&
@@ -130,15 +130,12 @@ function Thread({ c, list }: { c: Conversation; list: Message[] }) {
       >
         <input
           aria-label="Message"
-          placeholder="Votre message…"
+          placeholder="Your message…"
           value={text}
           disabled={action.isPending}
           onChange={(e) => set(e.target.value)}
         />
-        <button
-          aria-label="Envoyer"
-          disabled={!text.trim() || action.isPending}
-        >
+        <button aria-label="Send" disabled={!text.trim() || action.isPending}>
           <Send />
         </button>
       </form>
@@ -166,7 +163,7 @@ export function Notifications({ preview = false }: { preview?: boolean }) {
       style={{ borderLeft: n.isRead ? "" : "4px solid var(--accent)" }}
     >
       <small>
-        {date(n.createdAt, true)} · {n.isRead ? "Lue" : "Non lue"}
+        {date(n.createdAt, true)} · {n.isRead ? "Read" : "Unread"}
       </small>
       <Link to={home + "/notifications/" + n.id}>{n.message}</Link>
       {!preview && !n.isRead && (
@@ -175,7 +172,7 @@ export function Notifications({ preview = false }: { preview?: boolean }) {
           disabled={action.isPending}
           onClick={() => mark([n])}
         >
-          Marquer comme lue
+          Mark as read
         </button>
       )}
     </div>
@@ -188,7 +185,7 @@ export function Notifications({ preview = false }: { preview?: boolean }) {
         </summary>
         <div className="box stack">
           <State q={q}>{rows?.slice(0, 3).map(entry)}</State>
-          <Link to={home + "/notifications"}>Tout voir →</Link>
+          <Link to={home + "/notifications"}>View all →</Link>
         </div>
       </details>
     );
@@ -201,10 +198,10 @@ export function Notifications({ preview = false }: { preview?: boolean }) {
           disabled={!unread?.length || action.isPending}
           onClick={() => mark(unread!)}
         >
-          Tout marquer comme lu
+          Mark all as read
         </button>
       </div>
-      <State q={q} empty="Aucune notification.">
+      <State q={q} empty="No notifications.">
         {rows?.map(entry)}
       </State>
     </div>

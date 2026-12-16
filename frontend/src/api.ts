@@ -61,9 +61,9 @@ export function decode(token: string) {
     ),
   ) as { roles: string[]; username: string; exp: number };
   const has = (r: string) => payload.roles.includes("ROLE_" + r);
-  if (has("ADMIN")) throw Error("Utilisez l’espace d’administration.");
+  if (has("ADMIN")) throw Error("Use the admin portal.");
   if (has("ENTERPRISE") === has("CLIENT") || !(payload.exp * 1000 > Date.now()))
-    throw Error("Session invalide ou expirée.");
+    throw Error("Your session is invalid or has expired.");
   return { ...payload, token, company: has("ENTERPRISE") };
 }
 function restore() {
@@ -88,15 +88,15 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
 const errors: Record<number, string> = {
-  400: "Vérifiez les champs.",
-  401: "Identifiants incorrects.",
-  403: "Accès refusé.",
-  404: "Ressource indisponible.",
-  409: "Action impossible.",
-  413: "Fichier trop volumineux.",
-  415: "Format non pris en charge.",
-  429: "Trop de tentatives. Réessayez plus tard.",
-  500: "Erreur du serveur.",
+  400: "Check the form fields.",
+  401: "Incorrect email address or password.",
+  403: "Access denied.",
+  404: "This resource is unavailable.",
+  409: "This action could not be completed.",
+  413: "The file is too large.",
+  415: "Unsupported file format.",
+  429: "Too many attempts. Try again later.",
+  500: "Server error.",
 };
 export async function api<T = void>(
   path: string,
@@ -121,7 +121,7 @@ export async function api<T = void>(
       body: form ? body : JSON.stringify(body),
     },
   ).catch(() => {
-    throw Error("Serveur inaccessible. Vérifiez votre connexion.");
+    throw Error("The server is unreachable. Check your connection.");
   });
   if (res.status === 204) return undefined as T;
   if (res.ok && binary) return (await res.blob()) as T;
@@ -134,7 +134,7 @@ export async function api<T = void>(
     throw Object.assign(
       Error(
         [
-          errors[res.status] || "Erreur réseau.",
+          errors[res.status] || "Network error.",
           details,
           res.status === 409 ? data?.message : "",
         ]
@@ -144,7 +144,7 @@ export async function api<T = void>(
       { status: res.status },
     );
   }
-  if (!data) throw Error("Réponse invalide.");
+  if (!data) throw Error("Invalid response.");
   return data;
 }
 export function useGet<T>(
@@ -170,7 +170,7 @@ export function useAction() {
   });
 }
 export const date = (s: string, time = false) =>
-  new Date(s).toLocaleString("fr-TN", {
+  new Date(s).toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: time ? "short" : undefined,
     hourCycle: "h23",

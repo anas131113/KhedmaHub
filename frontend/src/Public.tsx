@@ -40,21 +40,21 @@ export function Public() {
             className={"row " + (open ? "open" : "")}
             onClick={() => toggle(false)}
           >
-            <NavLink to="/">Accueil</NavLink>
-            <NavLink to="/offres">Offres d’emploi</NavLink>
+            <NavLink to="/">Home</NavLink>
+            <NavLink to="/offres">Jobs</NavLink>
             {session ? (
               <Link className="btn" to={home}>
-                Mon espace
+                My dashboard
               </Link>
             ) : (
               <>
-                <Link to={candidate}>Espace candidat</Link>
-                <Link to={enterprise}>Espace entreprise</Link>
+                <Link to={candidate}>Candidate portal</Link>
+                <Link to={enterprise}>Employer portal</Link>
                 <Link className="login" to="/connexion">
-                  Connexion
+                  Log in
                 </Link>
                 <Link className="btn" to="/inscription">
-                  Inscription <ArrowRight />
+                  Sign up <ArrowRight />
                 </Link>
               </>
             )}
@@ -66,8 +66,8 @@ export function Public() {
       </main>
       <footer className="wrap between">
         <Brand />
-        <p>Emploi et stages en Tunisie</p>
-        <Link to="/offres">Toutes les offres ↗</Link>
+        <p>Jobs and internships in Tunisia</p>
+        <Link to="/offres">All jobs ↗</Link>
       </footer>
     </>
   );
@@ -87,28 +87,28 @@ export function Landing() {
           <div className="intro stack">
             <div className="row eyebrow">
               <span className="dot" />
-              Emploi & stages en Tunisie
+              Jobs and internships in Tunisia
             </div>
             <h1>
-              Votre talent.
+              Your talent.
               <br />
-              Votre avenir.
+              Your future.
               <br />
-              <b>Vos opportunités.</b>
+              <b>Your next opportunity.</b>
             </h1>
             <p>
-              Trouvez un emploi ou un stage en Tunisie et échangez directement
-              avec les entreprises qui recrutent.
+              Find jobs and internships in Tunisia and connect directly with
+              employers.
             </p>
             <SearchBar />
             <div className="row">
               {session ? (
-                <Link to={home}>Mon espace →</Link>
+                <Link to={home}>My dashboard →</Link>
               ) : (
                 <>
-                  <Link to={candidate}>Créer mon profil →</Link>
+                  <Link to={candidate}>Create my profile →</Link>
                   <Link className="link" to={enterprise}>
-                    Je recrute →
+                    I’m hiring →
                   </Link>
                 </>
               )}
@@ -119,20 +119,20 @@ export function Landing() {
       </section>
       <section className="wrap stack">
         <div className="between">
-          <h2>Les dernières offres</h2>
+          <h2>Latest jobs</h2>
           <Link className="link" to="/offres">
-            Tout voir →
+            View all →
           </Link>
         </div>
-        <State q={jobs} empty="Aucune offre publiée pour le moment.">
+        <State q={jobs} empty="No jobs have been posted yet.">
           <div className="grid">
             {approved.slice(0, 3).map((job) => (
               <Card job={job} key={job.id} />
             ))}
           </div>
         </State>
-        <h2>Explorer par secteur</h2>
-        <State q={cats} empty="Aucune catégorie disponible.">
+        <h2>Browse by industry</h2>
+        <State q={cats} empty="No categories available.">
           <div className="row">
             {cats.data
               ?.slice()
@@ -151,20 +151,17 @@ export function Landing() {
         </State>
       </section>
       <section className="wrap stack">
-        <h2>Comment ça marche ?</h2>
+        <h2>How it works</h2>
         <div className="grid">
           {[
+            ["Create your profile", "List your skills and upload your CV."],
             [
-              "Créez votre profil",
-              "Présentez vos compétences et ajoutez votre CV.",
+              "Find the right job",
+              "Filter by location, contract type, or skill.",
             ],
             [
-              "Ciblez vos recherches",
-              "Choisissez une région, un contrat ou une compétence.",
-            ],
-            [
-              "Postulez et échangez",
-              "Suivez chaque candidature et répondez aux recruteurs.",
+              "Apply and stay in touch",
+              "Track your applications and reply to recruiters.",
             ],
           ].map(([title, desc], i) => (
             <div className="stack" key={title}>
@@ -178,22 +175,16 @@ export function Landing() {
       <section className="grid wrap">
         <div className="box stack">
           <GraduationCap />
-          <h2>Votre prochain défi</h2>
-          <p>
-            Gardez vos offres préférées à portée de main et postulez avec votre
-            CV à jour.
-          </p>
-          <Link to="/offres">Découvrir les opportunités →</Link>
+          <h2>Find your next role</h2>
+          <p>Save jobs you’re interested in and apply with your latest CV.</p>
+          <Link to="/offres">Browse jobs →</Link>
         </div>
         <div className="box dark stack">
           <Building2 />
-          <h2>Votre prochaine recrue</h2>
-          <span>
-            Publiez une offre, consultez les CV reçus et contactez les
-            candidats.
-          </span>
+          <h2>Find your next hire</h2>
+          <span>Post a job, review CVs, and contact applicants.</span>
           <Link to={session ? home : enterprise}>
-            {session ? "Mon espace" : "Créer un compte entreprise"} →
+            {session ? "My dashboard" : "Create an employer account"} →
           </Link>
         </div>
       </section>

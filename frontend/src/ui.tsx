@@ -38,7 +38,7 @@ export function Toast() {
 export function State({
   q,
   children,
-  empty = "Aucun résultat pour le moment.",
+  empty = "No results yet.",
 }: {
   q: {
     isPending: boolean;
@@ -54,14 +54,14 @@ export function State({
       <div role="alert" className="box">
         {q.error.message}{" "}
         <button className="soft" onClick={() => q.refetch()}>
-          Réessayer
+          Try again
         </button>
       </div>
     );
   if (q.isPending)
     return (
       <div className="skeleton" role="status">
-        Chargement…
+        Loading…
       </div>
     );
   return Array.isArray(q.data) && !q.data.length ? (
@@ -114,9 +114,9 @@ export function values(form: HTMLFormElement) {
 }
 export function Badge({ status }: { status: string }) {
   const labels = new Map([
-    ["approved", "Approuvée"],
-    ["pending", "En attente"],
-    ["rejected", "Refusée"],
+    ["approved", "Approved"],
+    ["pending", "Pending"],
+    ["rejected", "Rejected"],
   ]);
   return (
     <span className="tag" data-status={status}>

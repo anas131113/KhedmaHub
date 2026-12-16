@@ -34,31 +34,31 @@ export function Manage() {
   return (
     <div className="stack">
       <div className="between">
-        <h1>Mes offres</h1>
+        <h1>My job posts</h1>
         <Link className="btn" to={home + "/publier"}>
-          Publier une offre
+          Post a job
         </Link>
       </div>
       <div className="grid">
         <input
           type="search"
-          aria-label="Rechercher"
-          placeholder="Titre ou ville"
+          aria-label="Search"
+          placeholder="Job title or city"
           onChange={(e) => set(e.target.value)}
         />
-        <select aria-label="Statut" onChange={(e) => filter(e.target.value)}>
-          <option value="">Tous les statuts</option>
-          <option value="pending">En attente</option>
-          <option value="approved">Approuvées</option>
-          <option value="rejected">Refusées</option>
+        <select aria-label="Status" onChange={(e) => filter(e.target.value)}>
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
         </select>
         <button className="plain" onClick={() => sort(!az)}>
-          Tri · {az ? "Titre" : "Date"}
+          Sort by · {az ? "Job title" : "Date"}
         </button>
       </div>
       <State q={profile}>
         <State q={jobs}>
-          <div className="box stack" role="table" aria-label="Mes offres">
+          <div className="box stack" role="table" aria-label="My job posts">
             {rows?.map((j) => (
               <div role="row" className="between" key={j.id}>
                 <div role="cell">
@@ -71,7 +71,7 @@ export function Manage() {
                   <Badge status={j.status} />
                 </div>
                 <div role="cell" className="row">
-                  <Link to={home + "/modifier/" + j.id}>Modifier</Link>
+                  <Link to={home + "/modifier/" + j.id}>Edit</Link>
                   <button
                     className="plain"
                     onClick={() => {
@@ -79,26 +79,24 @@ export function Manage() {
                       dialog.current?.showModal();
                     }}
                   >
-                    Supprimer
+                    Delete
                   </button>
                 </div>
               </div>
             ))}
-            {!rows?.length && <p>Aucune offre trouvée.</p>}
+            {!rows?.length && <p>No job posts found.</p>}
           </div>
         </State>
       </State>
-      <dialog
-        className="box"
-        ref={dialog}
-        aria-label="Confirmer la suppression"
-      >
+      <dialog className="box" ref={dialog} aria-label="Confirm deletion">
         <div className="stack">
-          <h3>Supprimer « {target?.title} » ?</h3>
-          <p>Suppression définitive, impossible si une candidature existe.</p>
+          <h3>Delete “{target?.title}”?</h3>
+          <p>
+            Deletion is permanent. Jobs with applications cannot be deleted.
+          </p>
           <div className="row">
             <button className="plain" onClick={() => dialog.current?.close()}>
-              Annuler
+              Cancel
             </button>
             <button
               className="danger"
@@ -107,11 +105,11 @@ export function Manage() {
                 dialog.current?.close();
                 action.mutate(async () => {
                   await api("job-offers/" + target!.id, "DELETE");
-                  toast("Offre supprimée");
+                  toast("Job deleted");
                 });
               }}
             >
-              Confirmer
+              Confirm
             </button>
           </div>
         </div>
@@ -130,7 +128,7 @@ export function Editor() {
     j = q.data;
   if (id && !j) return <State q={q} />;
   if (!profile.data) return <State q={profile} />;
-  if (j && j.companyId !== profile.data.id) return <p>Accès refusé.</p>;
+  if (j && j.companyId !== profile.data.id) return <p>Access denied.</p>;
   if (!categories.data || !skills.data)
     return <State q={!categories.data ? categories : skills} />;
   return (
@@ -151,21 +149,21 @@ export function Editor() {
               salary: data.salary || null,
             },
           );
-          toast("Offre enregistrée");
+          toast("Job saved");
           go(home + "/offres");
         });
       }}
     >
-      <h1>{id ? "Modifier l’offre" : "Publier une offre"}</h1>
+      <h1>{id ? "Edit job" : "Post a job"}</h1>
       <p>
         {j?.status === "approved"
-          ? "Cette modification retire votre offre du site jusqu’à une nouvelle approbation."
+          ? "Editing this job will hide it until an administrator approves it again."
           : j?.status === "rejected"
-            ? "Cette offre restera refusée après modification."
-            : "Votre offre sera en attente de validation par un administrateur."}{" "}
-        Seuls les administrateurs peuvent approuver ou refuser une offre.
+            ? "This job will remain rejected after editing."
+            : "Your job post will be pending administrator approval."}{" "}
+        Only administrators can approve or reject job posts.
       </p>
-      <Field name="title" label="Intitulé du poste" value={j?.title} />
+      <Field name="title" label="Job title" value={j?.title} />
       <Field
         name="description"
         label="Description"
@@ -174,23 +172,23 @@ export function Editor() {
         value={j?.description}
       />
       <div className="grid">
-        <Field name="location" label="Lieu" value={j?.location} />
+        <Field name="location" label="Location" value={j?.location} />
         <Field
           name="contractType"
-          label="Type de contrat"
+          label="Contract type"
           value={j?.contractType}
         />
         <Field
           name="salary"
-          label="Salaire (TND ou texte libre)"
+          label="Salary (TND or free text)"
           required={false}
           value={j?.salary}
         />
       </div>
       <label>
-        Catégorie
+        Category
         <select name="categoryId" defaultValue={j?.categoryId || ""}>
-          <option value="">Sans catégorie</option>
+          <option value="">No category</option>
           {categories.data.map((i) => (
             <option key={i.id} value={i.id}>
               {i.name}
@@ -199,7 +197,7 @@ export function Editor() {
         </select>
       </label>
       <fieldset className="row box">
-        <legend>Compétences</legend>
+        <legend>Skills</legend>
         {skills.data.map((i) => (
           <label key={i.id} className="row">
             <input
@@ -212,9 +210,9 @@ export function Editor() {
             {i.name}
           </label>
         ))}
-        {!skills.data.length && "Aucune compétence disponible"}
+        {!skills.data.length && "No skills available."}
       </fieldset>
-      <button disabled={action.isPending}>Enregistrer l’offre</button>
+      <button disabled={action.isPending}>Save job</button>
     </form>
   );
 }

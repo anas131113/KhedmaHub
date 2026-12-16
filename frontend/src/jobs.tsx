@@ -22,8 +22,8 @@ export function SearchBar() {
         <Search />
         <input
           name="q"
-          aria-label="Mots clés"
-          placeholder="Métier, entreprise…"
+          aria-label="Keywords"
+          placeholder="Job title, company…"
           defaultValue={params.get("q") || ""}
         />
       </label>
@@ -31,12 +31,12 @@ export function SearchBar() {
         <MapPin />
         <input
           name="lieu"
-          aria-label="Lieu"
-          placeholder="Ville, région"
+          aria-label="Location"
+          placeholder="City, region"
           defaultValue={params.get("lieu") || ""}
         />
       </label>
-      <button>Rechercher</button>
+      <button>Search</button>
     </form>
   );
 }
@@ -50,7 +50,7 @@ export function Actions({ job }: { job: Job }) {
   if (!candidate)
     return (
       <Link className="link" to="/connexion">
-        Se connecter pour postuler →
+        Log in to apply →
       </Link>
     );
   return (
@@ -60,30 +60,30 @@ export function Actions({ job }: { job: Job }) {
         onClick={() =>
           action.mutate(async () => {
             await api("job-offers/" + job.id + "/apply", "POST");
-            toast("Candidature envoyée");
+            toast("Application submitted");
           })
         }
       >
-        {applied ? "Candidature envoyée" : "Postuler"}
+        {applied ? "Application submitted" : "Apply"}
       </button>
       <button
         className="soft"
         disabled={!saves.data || action.isPending}
         aria-pressed={!!saved}
-        title={saved ? "Retirer des favoris" : "Enregistrer"}
+        title={saved ? "Remove from saved jobs" : "Save"}
         onClick={() =>
           action.mutate(async () => {
             if (saved) await api("saved-offers/" + saved.id, "DELETE");
             else await api("saved-offers", "POST", { jobOfferId: job.id });
-            toast(saved ? "Retirée des favoris" : "Offre enregistrée");
+            toast(saved ? "Removed from saved jobs" : "Job saved");
           })
         }
       >
         <Bookmark fill={saved ? "currentColor" : "none"} />
-        {saved ? "Retirer" : "Enregistrer"}
+        {saved ? "Remove" : "Save"}
       </button>
       {(apps.error || saves.error) && (
-        <small>Actions indisponibles. Actualisez la page.</small>
+        <small>Actions are unavailable. Refresh the page.</small>
       )}
     </div>
   );
@@ -97,7 +97,7 @@ export function Card({
 }) {
   const salary =
     j.salary && /^\d+(\.\d+)?$/.test(j.salary)
-      ? Number(j.salary).toLocaleString("fr-TN", {
+      ? Number(j.salary).toLocaleString("en-GB", {
           style: "currency",
           currency: "TND",
         })
@@ -154,7 +154,7 @@ export function Detail() {
   return <State q={job}>{job.data && <Card detail job={job.data} />}</State>;
 }
 export const matches = (text: string, q: string) =>
-  text.toLocaleLowerCase("fr").includes(q.trim().toLocaleLowerCase("fr"));
+  text.toLocaleLowerCase("en").includes(q.trim().toLocaleLowerCase("en"));
 export const newest = (a: Job, b: Job) =>
   Date.parse(b.createdAt) - Date.parse(a.createdAt);
 export function Jobs() {
@@ -176,7 +176,7 @@ export function Jobs() {
             set(p);
           }}
         >
-          <option value="">Toutes les options</option>
+          <option value="">All options</option>
           {list.map((i) => (
             <option key={i.id} value={k === "contrat" ? i.name : i.id}>
               {i.name}
@@ -202,25 +202,25 @@ export function Jobs() {
     .sort(get("sort") ? (a, b) => a.title.localeCompare(b.title) : newest);
   return (
     <div className="stack">
-      <h1>Explorer les offres</h1>
+      <h1>Browse jobs</h1>
       <SearchBar />
       <div className="grid">
         {select(
           "contrat",
-          "Contrat",
+          "Contract type",
           [...new Set(all.map((j) => j.contractType))].map((name, id) => ({
             name,
             id,
           })),
         )}
-        {select("cat", "Catégorie", cats.data || [])}
-        {select("skill", "Compétence", skills.data || [])}
+        {select("cat", "Category", cats.data || [])}
+        {select("skill", "Skill", skills.data || [])}
       </div>
       {(cats.error || skills.error) && (
         <p>Certains filtres sont indisponibles.</p>
       )}
       <div className="between">
-        <strong>{result.length} résultat(s)</strong>
+        <strong>{result.length} result(s)</strong>
         <button
           className="plain"
           onClick={() => {
@@ -228,9 +228,9 @@ export function Jobs() {
             set(p);
           }}
         >
-          Tri · {get("sort") ? "A–Z" : "Plus récentes"}
+          Sort by · {get("sort") ? "A–Z" : "Newest"}
         </button>
-        <a href="/offres">Effacer les filtres</a>
+        <a href="/offres">Clear filters</a>
       </div>
       <State q={jobs}>
         <div className="grid">
@@ -238,7 +238,7 @@ export function Jobs() {
             <Card key={job.id} job={job} />
           ))}
         </div>
-        {!result.length && <p>Aucune offre ne correspond à votre recherche.</p>}
+        {!result.length && <p>No jobs match your search.</p>}
         <div className="row">
           {Array.from({ length: Math.ceil(result.length / 9) }, (_, i) => (
             <button
