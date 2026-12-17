@@ -1,0 +1,165 @@
+.desk {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  min-height: 100vh;
+}
+.enterprise {
+  --accent: #08796f;
+  --soft: #ddf8ef;
+}
+.desk aside {
+  padding: 34px 18px;
+  background: white;
+  border-right: 1px solid var(--line);
+  gap: 46px;
+}
+.desk aside .brand {
+  margin-left: 10px;
+}
+.desk nav {
+  gap: 6px;
+}
+.desk nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 11px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.desk nav a:is(.active, :hover) {
+  color: var(--accent);
+  background: var(--soft);
+}
+.desk main {
+  width: min(94%, 1150px);
+  margin: 32px auto;
+  gap: 32px;
+}
+.welcome {
+  padding: clamp(24px, 4vw, 50px);
+  background:
+    radial-gradient(
+      circle at 85% 120%,
+      transparent 24%,
+      #ffffff16 24% 30%,
+      transparent 30% 36%,
+      #ffffff18 36% 42%,
+      transparent 42%
+    ),
+    #39309e;
+  color: white;
+  border-radius: 22px;
+}
+.welcome a:hover:not(.btn) {
+  color: white;
+  text-decoration: underline;
+}
+.enterprise .welcome {
+  background-color: #094c49;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.metrics h2 {
+  font-size: 36px;
+  color: var(--accent);
+}
+progress {
+  accent-color: var(--accent);
+  width: 55%;
+}
+.bell {
+  position: relative;
+}
+.bell summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+}
+.bell > .box {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  width: min(370px, 90vw);
+  max-height: 70vh;
+  overflow: auto;
+}
+.chat,
+.compose {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 14px;
+}
+.compose {
+  grid-template-columns: 1fr auto;
+}
+.bubble {
+  max-width: 85%;
+  white-space: pre-wrap;
+  background: #f3f6fa;
+  border-radius: 15px 15px 15px 0;
+  padding: 15px;
+  justify-self: start;
+}
+.mine {
+  background: var(--soft);
+  justify-self: end;
+  border-radius: 15px 15px 0 15px;
+}
+@media (max-width: 1000px) {
+  .desk {
+    display: block;
+  }
+  .desk aside {
+    gap: 14px;
+    padding: 14px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .desk aside .brand {
+    font-size: 19px;
+    margin: 0;
+  }
+  .desk aside button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .desk nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    grid-template-columns: 1fr 1fr;
+  }
+  .desk nav a {
+    font-size: 12px;
+    padding: 8px;
+    min-height: 42px;
+  }
+  .chat {
+    grid-template-columns: 1fr;
+  }
+  .desk main {
+    margin: 14px auto;
+    gap: 14px;
+  }
+  .metrics {
+    gap: 6px;
+  }
+  .metrics .box {
+    padding: 10px;
+    gap: 6px;
+  }
+  .metrics small {
+    font-size: 11px;
+  }
+  .metrics h2 {
+    font-size: 25px;
+  }
+  .bell {
+    margin-left: auto;
+  }
+}

@@ -7,6 +7,12 @@ import { Public, Landing } from "./Public";
 import { Jobs, Detail } from "./jobs";
 import { Toast } from "./ui";
 import { Auth } from "./Auth";
+import { company } from "./api";
+import { Workspace, Dashboard } from "./Workspace";
+import { Messages, Notifications } from "./Inbox";
+import { ProfilePage } from "./Profile";
+import { Applications, Favorites } from "./Applications";
+import { Manage, Editor } from "./Offers";
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={cache}>
     <BrowserRouter>
@@ -32,10 +38,26 @@ createRoot(document.getElementById("root")!).render(
         ))}
         <Route
           path={home}
-          element={
-            session ? <Navigate to="/offres" /> : <Navigate to="/connexion" />
-          }
-        />
+          element={session ? <Workspace /> : <Navigate to="/connexion" />}
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="profil" element={<ProfilePage />} />
+          <Route path="messages/:id?" element={<Messages />} />
+          <Route path="notifications/:id?" element={<Notifications />} />
+          <Route path="candidatures/:id?" element={<Applications />} />
+          {company ? (
+            <>
+              <Route path="offres" element={<Manage />} />
+              <Route path="publier" element={<Editor key="new" />} />
+              <Route path="modifier/:id" element={<Editor key="edit" />} />
+            </>
+          ) : (
+            <>
+              <Route path="cv" element={<ProfilePage cv />} />
+              <Route path="favoris" element={<Favorites />} />
+            </>
+          )}
+        </Route>
         <Route
           path="*"
           element={<Navigate replace to={session ? home : "/connexion"} />}
