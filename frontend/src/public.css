@@ -1,0 +1,136 @@
+@import "./refine.css";
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+header > .wrap {
+  min-height: 82px;
+  padding: 12px 0;
+}
+header nav.row {
+  gap: clamp(16px, 2vw, 34px);
+  font-size: 14px;
+}
+.login {
+  margin-left: 3vw;
+}
+.mobile {
+  display: none;
+}
+.public {
+  min-height: 80vh;
+}
+.public > .stack,
+.public > section:not(.hero),
+footer {
+  width: min(1240px, 92%);
+  margin: 0 auto;
+  padding: 52px 0;
+  gap: 30px;
+}
+footer {
+  border-top: 1px solid var(--line);
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 83% 30%, #e5e3ff, transparent 60%),
+    linear-gradient(120deg, #fff, #f1f2ff);
+  overflow: hidden;
+  border-bottom: 1px solid #dfe1f3;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: center;
+  gap: 2%;
+  padding: clamp(44px, 5vw, 78px) 0;
+}
+.intro {
+  gap: 26px;
+  z-index: 1;
+}
+.intro h1 {
+  font-size: clamp(40px, 5.6vw, 78px);
+  line-height: 1.09;
+  letter-spacing: -0.065em;
+}
+.intro p {
+  max-width: 510px;
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+.intro > .row:last-child {
+  gap: 28px;
+  font-size: 14px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0fb69e;
+  box-shadow: 0 0 0 5px #ddfaf4;
+}
+.search {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr auto;
+  gap: 8px;
+  padding: 10px;
+  background: white;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 34px #26266a13;
+}
+.search label {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding-left: 10px;
+  color: var(--mute);
+}
+.search input {
+  border: none;
+}
+.search label + label {
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 1030px) {
+  .mobile {
+    display: flex;
+  }
+  header nav.row {
+    display: none;
+  }
+  header nav.open {
+    display: grid;
+    width: 100%;
+    padding: 20px;
+  }
+  .login {
+    margin: 0;
+  }
+  .intro .search {
+    grid-template-columns: 1fr;
+  }
+  .intro .search label {
+    border: none;
+  }
+}
+@media (max-width: 760px) {
+  .split,
+  .search {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .intro h1 {
+    font-size: 10vw;
+  }
+  .scene {
+    max-width: 410px;
+    margin: auto;
+  }
+  .search label + label {
+    border: none;
+  }
+  .public > section:not(.hero) {
+    padding: 32px 0;
+  }
+}
