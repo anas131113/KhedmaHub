@@ -1,12 +1,10 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Inbox, X } from "lucide-react";
+import { Inbox, X } from "lucide-react";
 export function Brand() {
   return (
     <Link className="brand row" to="/">
-      <i>
-        <ArrowUpRight strokeWidth={3} />
-      </i>
+      <img className="brand-mark" src="/favicon.png" alt="" />
       <span>
         Khedma<b>Hub</b>
       </span>
