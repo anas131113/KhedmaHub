@@ -47,16 +47,6 @@ final class FileUploader
         'pdf' => 'application/pdf',
     ];
 
-    /**
-     * Largest width or height accepted, in pixels: plenty for a profile photo or a logo.
-     *
-     * Checked from the image header alone, before GD decodes anything. Decoding costs about
-     * 4 bytes per pixel whatever the file size: 2000x2000 is ~16 MB (~32 MB while an EXIF
-     * rotation holds a second copy), well within PHP's default 128 MB memory_limit. A small,
-     * highly compressed "decompression bomb" claiming huge dimensions never gets decoded.
-     */
-    public const MAX_IMAGE_DIMENSION = 2000;
-
     public function __construct(private readonly string $uploadDir)
     {
     }
@@ -227,14 +217,6 @@ final class FileUploader
             || $info[0] < 1 || $info[1] < 1
         ) {
             throw new HttpException(Response::HTTP_UNSUPPORTED_MEDIA_TYPE, 'Only JPEG, PNG or WebP images are allowed.');
-        }
-
-        // Same answer as the other size limits (413), before any decoding.
-        if ($info[0] > self::MAX_IMAGE_DIMENSION || $info[1] > self::MAX_IMAGE_DIMENSION) {
-            throw new HttpException(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, sprintf(
-                'The image is too large (%dx%d pixels, maximum %dx%d).',
-                $info[0], $info[1], self::MAX_IMAGE_DIMENSION, self::MAX_IMAGE_DIMENSION,
-            ));
         }
 
         return $type['ext'];
