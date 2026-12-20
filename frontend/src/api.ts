@@ -47,6 +47,37 @@ export type Notice = {
   message: string;
   isRead: boolean;
   createdAt: string;
+  userId?: number;
+};
+export type Interview = {
+  id: number;
+  scheduledAt: string;
+  location: string | null;
+  status: string;
+  notes: string | null;
+  applicationId: number;
+  candidateName: string;
+  jobOfferTitle: string;
+};
+export type Conversation = {
+  id: number;
+  createdAt: string;
+  candidateId: number;
+  candidateName: string;
+  companyId: number;
+  companyName: string;
+};
+export type Message = {
+  id: number;
+  content: string;
+  sentAt: string;
+  conversationId: number;
+  senderId: number;
+  senderName: string;
+};
+export type SavedOfferAdmin = Saved & {
+  candidateId: number;
+  candidateName: string;
 };
 export const cache = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 15000 } },
@@ -61,10 +92,16 @@ export function decode(token: string) {
     ),
   ) as { roles: string[]; username: string; exp: number };
   const has = (r: string) => payload.roles.includes("ROLE_" + r);
-  if (has("ADMIN")) throw Error("Use the admin portal.");
-  if (has("ENTERPRISE") === has("CLIENT") || !(payload.exp * 1000 > Date.now()))
+  const roleCount =
+    Number(has("ADMIN")) + Number(has("ENTERPRISE")) + Number(has("CLIENT"));
+  if (roleCount !== 1 || !(payload.exp * 1000 > Date.now()))
     throw Error("Your session is invalid or has expired.");
-  return { ...payload, token, company: has("ENTERPRISE") };
+  return {
+    ...payload,
+    token,
+    admin: has("ADMIN"),
+    company: has("ENTERPRISE"),
+  };
 }
 function restore() {
   try {
@@ -74,10 +111,11 @@ function restore() {
   }
 }
 export const session = restore(),
-  company = !!session?.company,
-  candidate = !!session && !company,
+  admin = !!session?.admin,
+  company = !!session?.company && !admin,
+  candidate = !!session && !company && !admin,
   me = company ? "company-profile/me" : "candidate-profile/me",
-  home = company ? "/entreprise" : "/candidat";
+  home = admin ? "/admin" : company ? "/entreprise" : "/candidat";
 export function logout(expired = false) {
   sessionStorage.removeItem("jwt");
   cache.clear();

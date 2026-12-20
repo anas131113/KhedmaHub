@@ -29,7 +29,13 @@ export function Auth({ register }: { register: boolean }) {
               );
               const user = decode(token);
               sessionStorage.jwt = token;
-              location.replace(user.company ? "/entreprise" : "/candidat");
+              location.replace(
+                user.admin
+                  ? "/admin"
+                  : user.company
+                    ? "/entreprise"
+                    : "/candidat",
+              );
             }
           });
         }}
